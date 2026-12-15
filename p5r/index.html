@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERSONA 5 R 攻略カレンダー</title>
+<style>
+  :root {
+    --bg: #0f0f12;
+    --surface: #18181f;
+    --surface2: #22222c;
+    --border: #2e2e3a;
+    --red: #d3111c;
+    --red-dark: #8e0810;
+    --red-soft: rgba(211, 17, 28, 0.16);
+    --text: #f2f2f5;
+    --text-sub: #a6a6b5;
+    --accent-palace: #ff9800;
+    --accent-coop: #42a5f5;
+    --accent-event: #78909c;
+    --dlc: #ffd54f;
+    --task: #66bb6a;
+    --purple: #a87ef0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--bg);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  .top-bar {
+    flex: 0 0 auto;
+    background: linear-gradient(135deg, #1b0507 0%, #111116 65%);
+    border-bottom: 2px solid var(--red);
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 20;
+  }
+  .brand-area {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .brand-title span { color: var(--red); }
+  .current-month {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffccd0;
+    background: var(--red-soft);
+    border: 1px solid var(--red);
+    padding: 1px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .nav-buttons.hidden { display: none; }
+  .nav-btn {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-btn:active { background: var(--red-dark); border-color: var(--red); }
+  .nav-btn:disabled { opacity: 0.32; cursor: default; background: var(--surface); }
+  .nav-btn.next-btn { background: var(--red-dark); border-color: var(--red); color: #fff; }
+
+  .main-pane {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 12px 10px 30px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .title-screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 4px;
+  }
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .month-card-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 18px 8px;
+    color: var(--text);
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .month-card-btn:active { transform: scale(0.97); background: var(--red-soft); }
+  .month-card-btn .m-num { font-size: 20px; font-weight: 900; }
+  .month-card-btn .m-sub { font-size: 11px; color: var(--text-sub); }
+
+  .month-header-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .month-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .month-heading-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .month-heading { font-size: 20px; font-weight: 900; color: #fff; }
+  .month-lv { font-size: 11.5px; color: #ff9aa2; font-weight: 700; }
+  .persona-toggle-btn {
+    background: #241936;
+    color: #e3c8ff;
+    border: 1px solid #6e45b0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .persona-toggle-btn.open { background: #532c8e; color: #fff; border-color: var(--purple); }
+  .month-meta { font-size: 11.5px; color: var(--text-sub); line-height: 1.45; }
+
+  .persona-panel {
+    display: none;
+    background: #14121d;
+    border: 1px solid #483473;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .persona-panel.open { display: block; }
+  .sub-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #2e2447;
+    padding-bottom: 8px;
+  }
+  .sub-tab-btn {
+    flex: 1 1 0;
+    background: #1e1a2b;
+    color: #c2b6d9;
+    border: 1px solid #3a2e54;
+    border-radius: 5px;
+    padding: 7px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .sub-tab-btn.active { background: #532c8e; color: #fff; border-color: var(--purple); }
+
+  .nego-rule-box {
+    background: #1d192b;
+    border: 1px solid #3e2f5c;
+    border-radius: 6px;
+    padding: 8px 9px;
+    margin-bottom: 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #e7e1f5;
+  }
+  .nego-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 8px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+  }
+  .pers-tag {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+  .p-yoki { background: rgba(255, 193, 7, 0.18); color: #ffd54f; border: 1px solid rgba(255, 193, 7, 0.45); }
+  .p-yowa { background: rgba(79, 195, 247, 0.18); color: #81d4fa; border: 1px solid rgba(79, 195, 247, 0.45); }
+  .p-tanki { background: rgba(239, 83, 80, 0.2); color: #ff8a80; border: 1px solid rgba(239, 83, 80, 0.5); }
+  .p-inki { background: rgba(171, 71, 188, 0.22); color: #e1bee7; border: 1px solid rgba(171, 71, 188, 0.5); }
+  .p-none { background: rgba(158, 158, 158, 0.18); color: #cfcfdc; border: 1px solid rgba(158, 158, 158, 0.4); }
+
+  .sec-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #d6baff;
+    margin: 10px 0 6px;
+    padding-left: 6px;
+    border-left: 3px solid var(--purple);
+  }
+  .persona-item {
+    background: #1b1826;
+    border: 1px solid #2d2542;
+    border-radius: 6px;
+    padding: 8px 9px;
+    margin-bottom: 7px;
+  }
+  .persona-item:last-child { margin-bottom: 0; }
+  .persona-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .persona-name { font-size: 13px; font-weight: 800; color: #fff; }
+  .lv-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #2b273a;
+    color: #ffd54f;
+  }
+  .persona-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #2c2c38;
+    color: #d0d0de;
+  }
+  .persona-badge.dlc { background: rgba(255, 213, 79, 0.16); color: var(--dlc); border: 1px solid rgba(255, 213, 79, 0.4); }
+  .persona-badge.task { background: rgba(102, 187, 106, 0.16); color: var(--task); border: 1px solid rgba(102, 187, 106, 0.4); }
+  .persona-detail { font-size: 11.5px; color: var(--text-sub); line-height: 1.45; }
+  .persona-detail strong { color: #e2e2ec; }
+
+  .comp-controls { display: flex; flex-direction: column; gap: 7px; margin-bottom: 9px; }
+  .comp-search {
+    width: 100%;
+    background: #12101a;
+    border: 1px solid #3f3160;
+    border-radius: 5px;
+    padding: 7px 9px;
+    color: #fff;
+    font-size: 12.5px;
+  }
+  .arcana-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .arc-btn {
+    background: #1e1a2b;
+    color: #c2b6d9;
+    border: 1px solid #352b4d;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .arc-btn.active { background: #532c8e; color: #fff; border-color: var(--purple); }
+  .comp-count { font-size: 11px; color: #b7abcf; margin-bottom: 6px; }
+
+  .day-list { display: flex; flex-direction: column; gap: 6px; }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .day-card.type-palace { border-left-color: var(--accent-palace); }
+  .day-card.type-coop { border-left-color: var(--accent-coop); }
+  .day-card.type-event { border-left-color: var(--accent-event); }
+
+  .day-summary {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .day-summary:active { background: rgba(255,255,255,0.04); }
+  .day-arrow { font-size: 12px; color: var(--text-sub); transition: transform 0.15s ease; }
+  .day-card.open .day-arrow { transform: rotate(180deg); color: var(--red); }
+
+  .day-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 10px 12px;
+    background: #14141a;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .day-card.open .day-body { display: flex; }
+  .field-block { display: flex; flex-direction: column; gap: 2px; }
+  .field-label { font-size: 11px; font-weight: 800; color: #ff8a93; }
+  .field-label.night { color: #90caf9; }
+  .field-label.note { color: #ffd54f; }
+  .field-label.date { color: #b0b0c0; }
+  .field-text { font-size: 13px; color: var(--text); line-height: 1.5; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top-bar">
+    <div class="brand-area">
+      <div class="brand-title">PERSONA <span>5</span> R</div>
+      <div id="headerMonth" class="current-month" style="display:none;"></div>
+    </div>
+    <div id="navButtons" class="nav-buttons hidden">
+      <button id="btnPrev" class="nav-btn" type="button">戻る</button>
+      <button id="btnTitle" class="nav-btn" type="button">タイトル</button>
+      <button id="btnNext" class="nav-btn next-btn" type="button">次へ</button>
+    </div>
+  </header>
+
+  <main id="mainPane" class="main-pane"></main>
+</div>
+
+<script>
+const PERS_HINT = {
+  '陽気': 'ウケ狙い（冗談・ノリが良い返事）',
+  '弱気': '優しい（相手を気遣う・励ます）',
+  '短気': '真面目（ハッキリ率直に答える）',
+  '陰気': '曖昧（質問返し・はぐらかす）',
+  '宝魔': '会話交渉なし（弱点ダウンで即仲間にできる）',
+  '不可': '特殊敵（交渉不可・合体で入手）'
+};
+
+// 全出現シャドウ（P5R版準拠：交渉Lv＝基本Lv・性格・弱点耐性）
+const SHADOWS = {
+  jack_l: { name: 'ジャックランタン', sh: '地下室のランプ男', arc: '魔術師', lv: 2, pers: '陰気', weak: '氷・風', res: '火吸', area: 'カモシダ／思想・調和' },
+  pixie: { name: 'ピクシー', sh: '迷いへ誘う少女', arc: '恋愛', lv: 2, pers: '弱気', weak: '銃・氷・呪', res: '電耐・祝耐', area: 'カモシダ／思想・調和' },
+  mandrake: { name: 'マンドレイク', sh: '死刑台の人面花', arc: '死神', lv: 3, pers: '陽気', weak: '火', res: '電耐', area: 'カモシダ／思想・調和' },
+  agathion: { name: 'アガシオン', sh: 'ボトル詰めの丁稚', arc: '戦車', lv: 3, pers: '弱気', weak: '風', res: '銃耐・電耐', area: 'カモシダ／調和' },
+  bicorn: { name: 'バイコーン', sh: '穢れた二角獣', arc: '隠者', lv: 4, pers: '陰気', weak: '電', res: '呪耐', area: 'カモシダ／思想・調和' },
+  incubus: { name: 'インキュバス', sh: '寝台の精鬼', arc: '悪魔', lv: 5, pers: '弱気', weak: '火・祝', res: '電耐', area: 'カモシダ／調和' },
+  cait: { name: 'ケットシー', sh: '首狩りの長靴猫', arc: '魔術師', lv: 5, pers: '陽気', weak: '風', res: '電耐', area: 'カモシダ／調和' },
+  silky: { name: 'シルキー', sh: '不和を呼ぶ家政婦', arc: '女教皇', lv: 6, pers: '陰気', weak: '火・電', res: '氷耐', area: 'カモシダ／調和' },
+  kelpie: { name: 'ケルピー', sh: '底なし沼の狂い馬', arc: '剛毅', lv: 6, pers: '陽気', weak: '電', res: '氷耐', area: 'カモシダ／調和' },
+  succubus: { name: 'サキュバス', sh: '黄昏の女娼', arc: '月', lv: 7, pers: '陰気', weak: '風・祝', res: '火耐・呪無', area: 'カモシダ／調和' },
+  berith: { name: 'ベリス', sh: '暴虐の重騎兵(強敵)', arc: '法王', lv: 9, pers: '短気', weak: '氷', res: '銃無・火耐', area: 'カモシダ／思想・調和' },
+  obariyon: { name: 'オバリヨン', sh: '背負いをせがむ小鬼', arc: '愚者', lv: 8, pers: '短気', weak: '電', res: '物耐', area: '調和5-6' },
+  angel: { name: 'エンジェル', sh: '妄信する御使い', arc: '正義', lv: 9, pers: '陽気', weak: '銃・呪', res: '電耐・祝無', area: '調和5-6' },
+  slime: { name: 'スライム', sh: '死にぞこないの粘着肉', arc: '戦車', lv: 10, pers: '弱気', weak: '火・風', res: '物耐・銃耐', area: '思想・調和1-2' },
+  kodama: { name: 'コダマ', sh: 'ふらつく木精', arc: '星', lv: 11, pers: '陽気', weak: '火', res: '氷耐', area: '調和1-3' },
+  archangel: { name: 'アークエンジェル', sh: '天の刑罰官', arc: '正義', lv: 14, pers: '短気', weak: '電・呪', res: '祝無', area: '調和5-6' },
+  mokoi: { name: 'モコイ', sh: '夜歩く怪戦士', arc: '死神', lv: 9, pers: '陰気', weak: '風', res: '電耐', area: 'マダラメ／節制1-2' },
+  koropok: { name: 'コロポックル', sh: '草隠れの長老', arc: '隠者', lv: 9, pers: '弱気', weak: '火', res: '氷耐・風耐', area: 'マダラメ／節制2' },
+  hua_po: { name: 'カハク', sh: '首絞めの花少女', arc: '刑死者', lv: 9, pers: '短気', weak: '銃・氷', res: '火反', area: 'マダラメ／節制1-2' },
+  regent: { name: 'リージェント', sh: '宝魔', arc: '皇帝', lv: 10, pers: '宝魔', weak: '核', res: '物耐・銃耐', area: 'マダラメ以降・メメントス' },
+  jack_f: { name: 'ジャックフロスト', sh: 'あざ笑う雪だるま', arc: '魔術師', lv: 11, pers: '弱気', weak: '火', res: '氷無', area: 'マダラメ／節制3-4' },
+  apsaras: { name: 'アプサラス', sh: '水際の遊女', arc: '女教皇', lv: 11, pers: '弱気', weak: '火・電', res: '氷耐', area: 'マダラメ／節制1-2' },
+  koppa: { name: 'コッパテング', sh: 'たわけた山伏', arc: '節制', lv: 11, pers: '陽気', weak: '氷・祝', res: '風耐', area: 'マダラメ／節制6-7' },
+  onmoraki: { name: 'オンモラキ', sh: '唸るしかばね鳥', arc: '月', lv: 12, pers: '陰気', weak: '氷・祝', res: '火耐・呪無', area: 'マダラメ／節制3-4' },
+  uzume: { name: 'アメノウズメ', sh: '憂き世忘れの踊り子', arc: '恋愛', lv: 13, pers: '陽気', weak: '念', res: '火吸', area: 'マダラメ／節制6-7' },
+  inugami: { name: 'イヌガミ', sh: 'とり憑く犬霊', arc: '刑死者', lv: 14, pers: '弱気', weak: '風', res: '銃無・火無・呪無', area: 'マダラメ／節制3-7' },
+  shisa: { name: 'シーサー', sh: '屋根裏の小獅子', arc: '剛毅', lv: 15, pers: '陽気', weak: '念・呪', res: '物耐・祝無', area: 'マダラメ／節制2' },
+  makami: { name: 'マカミ', sh: 'つけ狙う狼霊', arc: '節制', lv: 15, pers: '陰気', weak: '電', res: '銃無・風耐・核耐・祝無', area: 'マダラメ／節制6-7' },
+  shiki: { name: 'シキオウジ', sh: '凶事まねく憑代(強敵)', arc: '戦車', lv: 18, pers: '短気', weak: '核', res: '物無・銃無・祝無・呪無', area: 'マダラメ／節制(強敵)' },
+  nue: { name: 'ヌエ', sh: '夜鳴きする合成獣', arc: '死神', lv: 20, pers: '短気', weak: '火', res: '氷耐・呪無', area: 'マダラメ／節制3-7' },
+  ippon: { name: 'イッポンダタラ', sh: '苦渋の鍛冶師', arc: '隠者', lv: 13, pers: '弱気', weak: '氷', res: '銃耐・火耐・風反・祝耐・呪耐', area: '節制1-2' },
+  eligor: { name: 'エリゴール', sh: '戦乱を待つ騎兵', arc: '皇帝', lv: 16, pers: '陽気', weak: '電', res: '火耐・呪耐', area: '節制3-4' },
+  sudama: { name: 'スダマ', sh: 'ざわめく山霊', arc: '隠者', lv: 17, pers: '弱気', weak: '氷・核', res: '風反', area: '節制6-7' },
+  queen_n: { name: '女王の首飾り', sh: '宝魔', arc: '女帝', lv: 15, pers: '宝魔', weak: '念', res: '物耐・銃耐', area: 'カネシロ／美徳' },
+  highpixie: { name: 'ハイピクシー', sh: '悪戯好きの少女隊長', arc: '愚者', lv: 16, pers: '陽気', weak: '銃・核', res: '電耐・風耐', area: 'カネシロ／美徳' },
+  orobas: { name: 'オロバス', sh: '破産を知るウマ男', arc: '法王', lv: 17, pers: '陰気', weak: '氷', res: '風耐・呪耐', area: 'カネシロ／美徳1-2' },
+  nekomata: { name: 'ネコマタ', sh: '若き日の老猫', arc: '魔術師', lv: 17, pers: '陽気', weak: '電', res: '念耐', area: 'カネシロ／美徳1-2' },
+  blackooze: { name: 'ブラックウーズ', sh: '汚泥の脈動', arc: '月', lv: 18, pers: '弱気', weak: '電・念・祝', res: '物耐・銃耐・氷耐・呪無', area: 'カネシロ／美徳2' },
+  leanan: { name: 'リャナンシー', sh: '愛して憎む才女', arc: '恋愛', lv: 19, pers: '弱気', weak: '火', res: '風耐・念耐', area: 'カネシロ／美徳' },
+  oni: { name: 'オニ', sh: '遊侠の獄卒', arc: '剛毅', lv: 20, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '物耐・銃耐', area: 'カネシロ／美徳' },
+  yaksini: { name: 'ヤクシニー', sh: '人喰いの女鬼', arc: '女帝', lv: 20, pers: '短気', weak: '核', res: '銃無・氷耐', area: 'カネシロ／美徳' },
+  orthrus: { name: 'オルトロス', sh: '隠し金庫の双頭犬', arc: '刑死者', lv: 21, pers: '陰気', weak: '氷', res: '火吸・核耐', area: 'カネシロ／美徳' },
+  rakshasa: { name: 'ラクシャーサ', sh: '無頼の戦闘狂', arc: '剛毅', lv: 24, pers: '陽気', weak: '風・祝', res: '物耐・銃無・火耐・呪耐', area: 'カネシロ／美徳7,9' },
+  take: { name: 'タケミナカタ', sh: '復讐する落人(強敵)', arc: '刑死者', lv: 26, pers: '短気', weak: '念', res: '電反・呪耐', area: 'カネシロ／美徳(強敵)' },
+  fuki: { name: 'フウキ', sh: '旋風まとう悪漢', arc: '星', lv: 23, pers: '陰気', weak: '電', res: '銃耐・風吸', area: '美徳4-9' },
+  suiki: { name: 'スイキ', sh: '激水に遊ぶ怪童', arc: '月', lv: 24, pers: '陰気', weak: '核', res: '銃耐・氷吸・電耐', area: '美徳全層' },
+  kinki: { name: 'キンキ', sh: '武者殺しの戦鬼', arc: '戦車', lv: 25, pers: '短気', weak: 'なし(状態異常/CRT)', res: '物耐・銃反', area: '美徳7-9' },
+  choronzon: { name: 'コロンゾン', sh: '群れ集う邪霊', arc: '魔術師', lv: 28, pers: '弱気', weak: '祝', res: '物耐・火吸', area: '美徳1-2' },
+  kurama: { name: 'クラマテング', sh: '幽谷の怪僧', arc: '隠者', lv: 31, pers: '短気', weak: 'なし(状態異常/CRT)', res: '氷無・風反・祝耐・呪耐', area: '美徳8-9' },
+  scone: { name: 'スクーンの石', sh: '宝魔', arc: '運命', lv: 20, pers: '宝魔', weak: '火', res: '物耐・銃耐', area: 'フタバ／慈悲' },
+  sandman: { name: 'ザントマン', sh: '眠気の袋を持つ男', arc: '魔術師', lv: 23, pers: '陽気', weak: '火・電', res: '風耐', area: 'フタバ／慈悲1-3' },
+  naga: { name: 'ナーガ', sh: '洞穴のヘビ男', arc: '隠者', lv: 24, pers: '陰気', weak: '風', res: '銃耐・電無', area: 'フタバ／慈悲' },
+  anzu: { name: 'アンズー', sh: '墓碑を刻む怪鳥', arc: '法王', lv: 25, pers: '弱気', weak: '銃・核', res: '電耐・風反', area: 'フタバ／慈悲(アルミ板)' },
+  isis: { name: 'イシス', sh: '生死を巡る女神', arc: '女教皇', lv: 26, pers: '短気', weak: '念', res: '祝無', area: 'フタバ／慈悲' },
+  lamia: { name: 'ラミア', sh: '回廊にうねるヘビ女', arc: '女帝', lv: 26, pers: '陰気', weak: '氷・核', res: '電耐・呪無', area: 'フタバ／慈悲' },
+  andras: { name: 'アンドラス', sh: '殺気立つフクロウ男', arc: '悪魔', lv: 27, pers: '弱気', weak: '火・祝', res: '氷耐・念耐・呪無', area: 'フタバ／慈悲' },
+  pisaca: { name: 'ピシャーチャ', sh: '屍を喰らう屍', arc: '死神', lv: 28, pers: '短気', weak: '火・祝', res: '電耐・呪無', area: '慈悲9-11' },
+  anubis: { name: 'アヌビス', sh: '亡者を量る者(強敵)', arc: '審判', lv: 34, pers: '短気', weak: 'なし(状態異常/CRT)', res: '銃耐・念耐・祝無・呪無', area: 'フタバ／慈悲(強敵)' },
+  thoth: { name: 'トート', sh: '呪文詠唱するヒヒ', arc: '皇帝', lv: 36, pers: '短気', weak: '念', res: '核無・祝無・呪耐', area: 'フタバ／慈悲' },
+  kohinoor: { name: 'コ・イ・ヌール', sh: '宝魔', arc: '女教皇', lv: 25, pers: '宝魔', weak: '銃', res: '物耐', area: 'オクムラ／感動' },
+  decarabia: { name: 'デカラビア', sh: '陰惨な五芒星', arc: '顧問官', lv: 32, pers: '弱気', weak: '物', res: '火反・核耐・呪耐', area: 'オクムラ／感動(水銀)' },
+  lilim: { name: 'リリム', sh: '破滅に誘う悪女', arc: '悪魔', lv: 32, pers: '陰気', weak: '風・祝', res: '氷耐・呪無', area: 'オクムラ／感動' },
+  mothman: { name: 'モスマン', sh: '這い寄る吸血蛾', arc: '月', lv: 33, pers: '弱気', weak: '銃', res: '電無・念耐', area: 'オクムラ／感動' },
+  thunderb: { name: 'サンダーバード', sh: '嵐を呼ぶ雷鳥', arc: '太陽', lv: 34, pers: '陽気', weak: '念・呪', res: '電吸', area: 'オクムラ／感動' },
+  arahabaki: { name: 'アラハバキ', sh: '墓から目覚めた祖神', arc: '隠者', lv: 35, pers: '陰気', weak: '念・核', res: '物反・銃反・祝耐・呪耐', area: 'オクムラ／感動' },
+  kaiwan: { name: 'キウン', sh: '願い無き星', arc: '星', lv: 36, pers: '弱気', weak: '核', res: '銃無・念無', area: 'オクムラ／感動' },
+  belphegor: { name: 'ベルフェゴール', sh: '不浄の魔神', arc: '塔', lv: 37, pers: '弱気', weak: '火', res: '氷耐・電耐・核耐・呪反', area: 'オクムラ／感動' },
+  legion: { name: 'レギオン', sh: '悪融合する霊', arc: '愚者', lv: 38, pers: '陽気', weak: '祝', res: '物耐・火耐・念耐・呪無', area: '感動10-12' },
+  mithras: { name: 'ミトラス', sh: '闇穴の太陽', arc: '太陽', lv: 39, pers: '陰気', weak: '念', res: '物耐・銃耐・火吸・核反', area: 'オクムラ／感動' },
+  kuvanda: { name: 'クヴァンダ', sh: '精気すする隣人', arc: '隠者', lv: 42, pers: '陰気', weak: '念', res: '火無・呪耐', area: 'オクムラ／感動' },
+  girimehkala: { name: 'ギリメカラ', sh: '反逆する黒ゾウ(強敵)', arc: '月', lv: 43, pers: '短気', weak: '祝', res: '物反・銃反・火耐・呪無', area: 'オクムラ／感動(強敵)' },
+  orlov: { name: 'オルロフ', sh: '宝魔', arc: '剛毅', lv: 30, pers: '宝魔', weak: '呪', res: '物耐・銃耐', area: 'ニイジマ／寛容1-5' },
+  unicorn: { name: 'ユニコーン', sh: '無表情の一角獣', arc: '信念', lv: 39, pers: '弱気', weak: '呪', res: '氷無・念耐・祝無', area: 'ニイジマ／寛容1-3' },
+  kikuri: { name: 'キクリヒメ', sh: '別れ坂の山乙女', arc: '女教皇', lv: 40, pers: '弱気', weak: '火', res: '風無・祝耐', area: 'ニイジマ／寛容1-3' },
+  power: { name: 'パワー', sh: '死線に舞う神兵', arc: '正義', lv: 41, pers: '陽気', weak: '呪', res: '風耐・祝無', area: 'ニイジマ／寛容1-2' },
+  ose: { name: 'オセ', sh: '残忍なる雄ヒョウ', arc: '愚者', lv: 42, pers: '短気', weak: '祝', res: '銃耐・火耐・呪無', area: 'ニイジマ／寛容1' },
+  kushinada: { name: 'クシナダヒメ', sh: '身を嘆く櫛娘', arc: '恋愛', lv: 42, pers: '陰気', weak: '氷・核', res: '祝反', area: 'ニイジマ／寛容3-5' },
+  queenmab: { name: 'クイーンメイブ', sh: '常夜に笑う女傑', arc: '魔術師', lv: 43, pers: '陰気', weak: '風', res: '火無・電耐', area: 'ニイジマ／寛容2-5' },
+  valkyrie: { name: 'ヴァルキリー', sh: '葬送の女騎士', arc: '剛毅', lv: 44, pers: '短気', weak: '火', res: '銃耐・氷反・祝無', area: 'ニイジマ／寛容2-5' },
+  rangda: { name: 'ランダ', sh: '闇舞踏の魔女', arc: '魔術師', lv: 48, pers: '陰気', weak: '電・祝', res: '物反・銃反・火無・呪無', area: 'ニイジマ／寛容4-5' },
+  jatayu: { name: 'ジャターユ', sh: '傲岸不遜なハゲタカ', arc: '刑死者', lv: 51, pers: '陽気', weak: '核', res: '氷耐・風反・祝耐', area: 'ニイジマ／寛容4' },
+  norn: { name: 'ノルン', sh: '終末を計測する者', arc: '運命', lv: 52, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '電反・風吸・祝耐', area: 'ニイジマ／寛容4-5' },
+  ganesha: { name: 'ガネーシャ', sh: '奇運の象神', arc: '太陽', lv: 53, pers: '陽気', weak: '念', res: '物耐・銃耐・風吸', area: 'ニイジマ／寛容3-5' },
+  skadi: { name: 'スカディ', sh: '地響きの影女(強敵)', arc: '女教皇', lv: 53, pers: '短気', weak: 'なし(状態異常/CRT)', res: '氷反・呪無', area: 'ニイジマ／寛容(強敵)' },
+  emperor_a: { name: '大帝の護符', sh: '宝魔', arc: '刑死者', lv: 35, pers: '宝魔', weak: '電', res: '物耐・銃耐', area: 'シドウ／寛容7-13' },
+  hopediamond: { name: 'ホープダイヤ', sh: '宝魔', arc: '死神', lv: 40, pers: '宝魔', weak: '氷', res: '物耐・銃耐', area: 'シドウ／最深部／認知2-8' },
+  crystalskull: { name: '水晶髑髏', sh: '宝魔', arc: '愚者', lv: 50, pers: '宝魔', weak: '風', res: '物耐・銃耐', area: 'シドウ／最深部／クリフォト／認知' },
+  narcissus: { name: 'ナルキッソス', sh: '己惚れる花形', arc: '恋愛', lv: 48, pers: '弱気', weak: '火', res: '電無・風耐・祝耐', area: 'シドウ／寛容' },
+  sarasvati: { name: 'サラスヴァティ', sh: '水わななく琵琶女', arc: '女教皇', lv: 50, pers: '陰気', weak: '核', res: '氷無・電耐', area: 'シドウ／寛容' },
+  dakini: { name: 'ダーキニー', sh: '血祭り好きの戦女', arc: '女帝', lv: 50, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '銃無・火耐', area: 'シドウ／寛容' },
+  barong: { name: 'バロン', sh: '熱病に踊る獅子', arc: '皇帝', lv: 52, pers: '陽気', weak: '風・呪', res: '銃耐・電耐・祝無', area: 'シドウ／寛容' },
+  garuda: { name: 'ガルーダ', sh: '荒ぶる鳥神', arc: '星', lv: 52, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '風耐・祝反', area: 'シドウ／寛容' },
+  cerberus: { name: 'ケルベロス', sh: '冥府の番犬', arc: '戦車', lv: 55, pers: '短気', weak: '氷', res: '火吸・核耐', area: 'シドウ／寛容' },
+  titania: { name: 'ティターニア', sh: '浮名の宴のクイーン', arc: '女帝', lv: 56, pers: '陽気', weak: '念', res: '核耐・祝耐・呪耐', area: 'シドウ／寛容' },
+  parvati: { name: 'パールヴァティ', sh: '滅亡を映す美女', arc: '恋愛', lv: 56, pers: '弱気', weak: '呪', res: '氷反・念耐・祝耐', area: 'シドウ／寛容' },
+  baphomet: { name: 'バフォメット', sh: '邪宗のヤギ導師', arc: '悪魔', lv: 58, pers: '弱気', weak: '祝', res: '火耐・呪無', area: 'シドウ／寛容' },
+  kingfrost: { name: 'キングフロスト', sh: '氷雪の覇者', arc: '皇帝', lv: 61, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '氷吸・祝無', area: 'シドウ／寛容' },
+  forneus: { name: 'フォルネウス', sh: '奇弁の海の怪魚', arc: '魔術師', lv: 63, pers: '陰気', weak: '電', res: '氷吸・念無', area: 'シドウ／寛容' },
+  kali: { name: 'カーリー', sh: '怒りの果ての黒女王(強敵)', arc: '女帝', lv: 63, pers: '短気', weak: 'なし(状態異常/CRT)', res: '銃反・火無・念反・呪耐', area: 'シドウ／寛容(強敵)' },
+  hanuman: { name: 'ハヌマーン', sh: '狂騒のサル王子', arc: '剛毅', lv: 64, pers: '陽気', weak: '氷', res: '銃耐・念耐・祝耐', area: 'シドウ／寛容' },
+  atavaka: { name: 'アタバク', sh: '怒髪天の明王', arc: '信念', lv: 65, pers: '短気', weak: 'なし(状態異常/CRT)', res: '物耐・銃無・火反・祝耐', area: '寛容12-13(シドウ後)' },
+  oberon: { name: 'オベロン', sh: '浮気な夢のキング', arc: '皇帝', lv: 66, pers: '短気', weak: '核', res: '電耐・念無', area: '寛容12-13(シドウ後)' },
+  melchi: { name: 'メルキセデク', sh: '異端の救世者', arc: '正義', lv: 58, pers: '短気', weak: '風', res: '念耐・祝吸・呪無', area: '最深部／認知' },
+  moloch: { name: 'モロク', sh: '贄を焼く牛面鬼', arc: '刑死者', lv: 60, pers: '陽気', weak: '氷', res: '火吸・電耐・風耐・念吸・呪無', area: '最深部／認知1-8' },
+  lilith: { name: 'リリス', sh: '古き本能の大淫婦', arc: '月', lv: 60, pers: '弱気', weak: '火', res: '氷反・核反・呪無', area: '最深部／認知1-7' },
+  chernobog: { name: 'チェルノボグ', sh: '黒の報復人', arc: '死神', lv: 62, pers: '陰気', weak: '火・祝', res: '銃耐・氷吸・電無・呪吸', area: '最深部／クリフォト／認知' },
+  thor: { name: 'トール', sh: '暗夜の雷帝', arc: '戦車', lv: 64, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '物耐・電無・祝耐・呪耐', area: '最深部／認知6-15' },
+  yamata: { name: 'ヤマタノオロチ', sh: '酔いどれる多頭蛇', arc: '審判', lv: 64, pers: '陰気', weak: 'なし(状態異常/CRT)', res: '物耐・氷吸・風耐・呪耐', area: '最深部／認知6-13' },
+  dominion: { name: 'ドミニオン', sh: '恩赦無き審問官', arc: '正義', lv: 68, pers: '弱気', weak: '電・呪', res: '核反・祝無', area: 'クリフォト／認知8-15' },
+  throne: { name: 'ソロネ', sh: '火炎と廻る刺客', arc: '正義', lv: 72, pers: '陰気', weak: '核', res: '火無・風無・祝反', area: 'クリフォト／認知8-15' },
+  mot: { name: 'モト', sh: '石棺に眠る王侯', arc: '死神', lv: 72, pers: '陰気', weak: '風', res: '銃耐・電吸・呪反', area: 'クリフォト／認知12-15' },
+  mara: { name: 'マーラ', sh: 'そびえる煩悩大王', arc: '塔', lv: 73, pers: '弱気', weak: 'なし(状態異常/CRT)', res: '銃無・火吸・念反・祝耐・呪無', area: 'クリフォト／認知12-15' },
+  abaddon: { name: 'アバドン', sh: '底にいる貪欲王(強敵)', arc: '審判', lv: 75, pers: '短気', weak: 'なし(状態異常/CRT)', res: '物吸・銃吸・祝耐・呪吸', area: '最深部／クリフォト／認知' },
+  orichalcum: { name: 'オリハルコン', sh: '宝魔', arc: '信念', lv: 60, pers: '宝魔', weak: '祝', res: '物耐・銃耐', area: 'マルキパレス' },
+  bugs_enemy: { name: 'バグス(敵)', sh: '子絶やしの熊人形(交渉不可)', arc: '愚者', lv: 65, pers: '不可', weak: '火・核', res: '集団ギロチンLv49で作成', area: 'マルキパレス(特殊敵)' },
+  byakhee: { name: 'ビヤーキー', sh: '邪を拝する合成体', arc: '月', lv: 70, pers: '陰気', weak: '氷・核', res: '火無・風無・呪無', area: 'マルキパレス' },
+  loa: { name: 'ロア', sh: '夢幻に住まうドクロ', arc: '隠者', lv: 70, pers: '陽気', weak: '念・祝', res: '火耐・電無・核耐', area: 'マルキパレス' },
+  dionysus: { name: 'ディオニュソス', sh: '大言壮語する酔漢', arc: '顧問官', lv: 71, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '電反・祝無・呪無', area: 'マルキパレス' },
+  macabre: { name: 'マカーブル', sh: '死と遊ぶ踊り手', arc: '刑死者', lv: 73, pers: '陰気', weak: '祝', res: '電耐・呪無', area: 'マルキパレス' },
+  chimera: { name: 'キマイラ', sh: '奇形の獅子神', arc: '剛毅', lv: 74, pers: '陽気', weak: '風・呪', res: '火吸・氷無', area: 'マルキパレス' },
+  nebiros: { name: 'ネビロス', sh: 'さすらいの反魂師', arc: '悪魔', lv: 74, pers: '弱気', weak: '祝', res: '物耐・念無・呪耐', area: 'マルキパレス' },
+  cuchulainn: { name: 'クー・フーリン', sh: '魔槍を操る猛将', arc: '信念', lv: 76, pers: '短気', weak: '電', res: '物耐・銃耐・風反・祝無', area: 'マルキパレス' },
+  scathach: { name: 'スカアハ', sh: '影を統べる呪術師', arc: '女教皇', lv: 77, pers: '短気', weak: 'なし(状態異常/CRT)', res: '氷無・電反・呪無', area: 'マルキパレス' },
+  alilat: { name: 'アリラト', sh: '退廃の偶像', arc: '女帝', lv: 81, pers: '弱気', weak: '火・呪', res: '物反・銃反・氷吸・念無', area: 'マルキパレス' },
+  baal: { name: 'バアル', sh: '忌まわしき独裁者', arc: '皇帝', lv: 82, pers: '陽気', weak: 'なし(状態異常/CRT)', res: '物耐・火耐・風吸・祝耐', area: 'マルキパレス' },
+  belial: { name: 'ベリアル', sh: '堕落の伝道師', arc: '悪魔', lv: 82, pers: '陰気', weak: 'なし(状態異常/CRT)', res: '物無・氷耐・呪無', area: 'マルキパレス' },
+  hastur: { name: 'ハスター', sh: 'ねじ曲がった深淵', arc: '星', lv: 84, pers: '短気', weak: 'なし(状態異常/CRT)', res: '火耐・風吸・念無・呪無', area: 'マルキパレス' },
+  fafnir: { name: 'ファフニール', sh: 'むさぼり食う邪竜(強敵)', arc: '隠者', lv: 86, pers: '短気', weak: 'なし(状態異常/CRT)', res: '物反・銃反・火吸・電耐・核吸', area: 'マルキパレス(強敵)' }
+};
+
+// 月別おすすめ・合体素材・剛毅課題
+const RECS = {
+  orpheus_f: { name: 'オルフェウス(f)', meta: '運命 / Lv11', tag: 'DLC', recipe: 'エンジェル × モコイ（又は全書0円）', role: '専用『ネオ・カデンツァ』が全体HP50%回復＋全ステ上昇で終盤まで鉄板' },
+  kaguya: { name: 'カグヤ', meta: '月 / Lv16', tag: 'DLC', recipe: 'アプサラス × ハイピクシー（又は全書0円）', role: '専用『輝矢』が祝福多段で序盤〜中盤無双。物理反射習得' },
+  izanagi_o: { name: '伊邪那岐大神・賊神', meta: '世界 / Lv89', tag: 'DLC', recipe: '全書0円（要剛毅5以上かLv89到達）', role: '『幾万の真言』×『勝利の雄叫び』。難易度破壊級なので詰まった時用' },
+  silky: { name: 'シルキー', meta: '女教皇 / Lv6', tag: '通常', recipe: 'カモシダパレス内で交渉', role: 'ドルミナー（睡眠）＆ブフで強敵ベリスの弱点突きに最適' },
+  berith: { name: 'ベリス', meta: '法王 / Lv9', tag: '通常', recipe: 'カモシダパレス内で交渉（強敵）', role: '物理・銃に強く高耐久。Lv10でタルカジャ習得。惣治郎コープ用にも' },
+  slime: { name: 'スライム', meta: '戦車 / Lv10', tag: '通常', recipe: 'ピクシー × バイコーン（又は思想・調和で交渉）', role: '物理・銃耐性でカモシダ戦や序盤強敵に強い。竜司コープ用' },
+  uzume: { name: 'アメノウズメ', meta: '恋愛 / Lv13', tag: '通常', recipe: 'マダラメパレス交渉（又はピクシー×モコイ）', role: '初期メディア＆Lv18神々の加護。剛毅2課題の素体にも使用' },
+  shiki: { name: 'シキオウジ', meta: '戦車 / Lv18', tag: '通常', recipe: 'マダラメパレス交渉（又はオンモラキ×アークエンジェル）', role: '物・銃・祝・呪無効の優秀な壁役。中盤まで主力' },
+  task1: { name: '剛毅1：ジャックフロスト', meta: '魔術師 / Lv11', tag: '課題', recipe: 'シルキー × バイコーン（Lv12でマハブフ習得）', role: '要求スキル：マハブフ（Lv12まで育成）' },
+  task2: { name: '剛毅2：アメノウズメ', meta: '恋愛 / Lv13', tag: '課題', recipe: 'マカミを電気椅子処刑→『フレイ』カード継承', role: '要求スキル：フレイ（特別刑務②『渋谷映画館』カードも可）' },
+  task3: { name: '剛毅3：フラロウス', meta: '悪魔 / Lv19', tag: '課題', recipe: '集団ギロチン：ベリス × アンドラス × エリゴール(※オロバス)', role: '要求スキル：タルカジャ（エリゴール等に覚えさせて継承。※P5R素材はベリス×エリゴール×オロバス）' },
+  leanan: { name: 'リャナンシー', meta: '恋愛 / Lv19', tag: '通常', recipe: 'カネシロパレス交渉（又はブラックウーズ×ジャックフロスト）', role: 'サイオでカネシロ戦護衛へのテクニカル狙いに活躍' },
+  nigi: { name: 'ニギミタマ', meta: '顧問官 / Lv22', tag: '通常', recipe: 'アメノウズメ × イヌガミ（合体限定・全書埋め要）', role: '神々の加護を早期習得。丸喜コープ所持用兼回復役' },
+  setanta: { name: 'セタンタ', meta: '皇帝 / Lv25', tag: '通常', recipe: 'アークエンジェル × ニギミタマ（合体限定・全書埋め要）', role: '早期にチャージ習得。剛毅5課題の素体兼祐介コープ用' },
+  izanagi_p: { name: 'イザナギ・賊神', meta: '愚者 / Lv23', tag: 'DLC', recipe: 'マタドール × ラミア（又は全書0円）', role: '物理無効＋十文字斬りで中盤の物理アタッカーとして優秀' },
+  task4: { name: '剛毅4：ホウオウ', meta: '信念 / Lv20', tag: '課題', recipe: 'ヤクシニー × マカミ（合体限定・全書埋め要）', role: '要求スキル：カウンタ（ヤクシニー所持／特別刑務③カードも可）' },
+  task5: { name: '剛毅5：セタンタ', meta: '皇帝 / Lv25', tag: '課題', recipe: 'アークエンジェル×ニギミタマ（ラミア処刑でラクカジャ継承）', role: '要求スキル：ラクカジャ（ラミアをアイテム化でカード入手→継承）' },
+  sandman: { name: 'ザントマン', meta: '魔術師 / Lv23', tag: '通常', recipe: 'フタバパレス交渉（又はハイピクシー×スザク）', role: '睡眠率UP＋ドルミナーでアヌビス等の中盤強敵対策に有効' },
+  princi: { name: 'プリンシパリティ', meta: '正義 / Lv29', tag: '通常', recipe: 'アラミタマ × オロバス等（合体限定・全書埋め要）', role: '通常最速クラスのメディラマ習得役。明智コープ所持用にも' },
+  aramitama: { name: 'アラミタマ', meta: '戦車 / Lv30', tag: '通常', recipe: 'スイキ × アンドラス（合体限定・全書埋め要）', role: 'スイキから『氷結無効』継承でフタバ中ボス対策' },
+  decarabia: { name: 'デカラビア', meta: '顧問官 / Lv32', tag: '通常', recipe: 'アラミタマ × クロト（又はオクムラパレス交渉）', role: '火炎特化（フタバ中ボス弱点・丸喜コープ用）' },
+  task6: { name: '剛毅6：ネコショウグン', meta: '星 / Lv30', tag: '課題', recipe: '集団ギロチン：コダマ × スダマ × アンズー(Lv28)', role: '要求スキル：デカジャ（アンズーLv28習得を継承）' },
+  task7: { name: '剛毅7：ラケシス', meta: '運命 / Lv35', tag: '課題', recipe: 'アヌビス(テトラジャ継承) × ネコショウグン ※PS5版対応', role: '要求スキル：テトラジャ（クロトLv28×スクーンの石でも可）' },
+  task8: { name: '剛毅8：ヘカトンケイル', meta: '刑死者 / Lv42', tag: '課題', recipe: 'リリム(Lv34でマハスクンダ) × アンズー', role: '要求スキル：マハスクンダ（合体限定・全書埋め要）' },
+  task9: { name: '剛毅9：バグス', meta: '愚者 / Lv49', tag: '課題', recipe: '集団ギロチン：ピクシー × ピシャーチャ × ハリティー(Lv41)', role: '要求スキル：サマリカーム（ハリティーLv41／特別刑務④カードも可）' },
+  task10: { name: '剛毅10：セト', meta: '塔 / Lv51', tag: '課題', recipe: '集団ギロチン：イシス × アヌビス × トート × ホルス', role: '要求スキル：ハイパーカウンタ（依頼『ゴミ箱に殺し屋は笑う』報酬カード）' },
+  whiterider: { name: 'ホワイトライダー', meta: '戦車 / Lv38', tag: '通常', recipe: 'ベルフェゴール × フウキ（合体限定・全書埋め要）', role: 'マハエイガ・祝福継承でオクムラ戦の専務・ロボ弱点突きに' },
+  daisoujou: { name: 'だいそうじょう', meta: '法王 / Lv40', tag: '通常', recipe: 'イシス × トート（合体限定・全書埋め要）', role: '専用『回転説法』＋呪怨無効。オクムラパレス道中＆回復に' },
+  ariadne_p: { name: 'アリアドネ・賊神', meta: '運命 / Lv42', tag: 'DLC', recipe: 'トート × リリム（又は全書0円）', role: '物理特化『獣の咆哮』。特性で回復・補助アイテム温存可' },
+  athena_p: { name: 'アテナ・賊神', meta: '戦車 / Lv50', tag: 'DLC', recipe: '全書0円（剛毅5以上かLv50到達）', role: '『アカシックアーツ』と鉄壁の耐性でロボ戦の削りに優秀' },
+  rangda: { name: 'ランダ', meta: '魔術師 / Lv48', tag: '通常', recipe: 'ニイジマパレス交渉（又はアヌビス×リリム）', role: '物・銃反射＋火呪無効。終盤の壁役として超優秀' },
+  horus: { name: 'ホルス', meta: '太陽 / Lv47', tag: '通常', recipe: 'ミシャグジさま × トート（合体限定・全書埋め要）', role: '祝福＆回復役。セトの合体素材にも使用' },
+  thanatos_p: { name: 'タナトス・賊神', meta: '死神 / Lv69', tag: 'DLC', recipe: '全書0円（要剛毅5特別処置）', role: '専用『冥府の扉』(万能全体＋即死)。道中強敵の処理に' },
+  trumpeter: { name: 'トランペッター', meta: '審判 / Lv59', tag: '通常', recipe: '集団：ホワイト×レッド×ブラック×ペイルライダー', role: '全属性耐性優秀＋『ランダマイザ』『勝利の息吹』。シドウ戦の要' },
+  thor: { name: 'トール', meta: '戦車 / Lv64', tag: '通常', recipe: 'メメントス最深部交渉（又はメルキセデク×アトロポス）', role: '電撃・物理特化。高い攻撃性能でボス戦の主力に' },
+  raoul: { name: 'ラウール', meta: '愚者 / Lv76', tag: 'DLC', recipe: '全書0円（要剛毅5特別処置）', role: '専用『ファントムショー』(全体高確率睡眠)でテクニカル無双' },
+  yoshitsune: { name: 'ヨシツネ', meta: '塔 / Lv87', tag: '通常', recipe: '集団：オオクニヌシ×シキオウジ×アラハバキ×ヤタガラス×フツヌシ', role: 'Lv94『八艘跳び』が物理最強（要剛毅8・魔術師MAX）' },
+  fafnir: { name: 'ファフニール', meta: '隠者 / Lv86', tag: '通常', recipe: 'マルキパレス強敵交渉（又はスカディ×ルシファー）', role: '物・銃反射＋火・核吸収＋電耐性の鉄壁耐性' },
+  maria: { name: 'マリア', meta: '信念 / Lv93', tag: '通常', recipe: 'イシュタル × ハスター（要信念MAX）', role: '『聖母の囁き』(毎T回復)＋『聖母の慈愛』(全体全回復＋蘇生)' },
+  alice: { name: 'アリス', meta: '死神 / Lv83', tag: '通常', recipe: '特殊合体：ネビロス × ベリアル（要死神MAX）', role: '『死んでくれる？』＋特性『断罪の宣告者』で雑魚即死殲滅' },
+  lucifer: { name: 'ルシファー', meta: '星 / Lv93', tag: '通常', recipe: '集団：アヌビス×アナンタ×トランペッター×ミカエル×メタトロン×サタン', role: '要星MAX。『明けの明星』が通常万能魔法最強格' },
+  satanael: { name: 'サタナエル', meta: '愚者 / Lv95', tag: '通常', recipe: '集団：アルセーヌ×アンズー×イシュタル×サタン×ルシファー×ミカエル', role: '2周目限定解禁。『魔王の境地』＋全属性耐性' }
+};
+
+// 全書図鑑用の合体専用・コープMAX・DLCペルソナ群（SHADOWS分と自動合算して全24アルカナを完全網羅）
+const EXTRA_COMPENDIUM = [
+  ['愚者', 1, 'アルセーヌ', '初期/二身', '弱:氷祝 耐:呪 / 初期所持(オバリヨン×リージェント)'],
+  ['愚者', 11, 'オルフェウス(f)', 'DLC', '弱:電呪 耐:祝 / 全書0円(エンジェル×モコイ)'],
+  ['愚者', 13, 'オルフェウス・賊神(f)', 'DLC', '弱:電呪 耐:祝 / 全書0円(イヌガミ×スライム)'],
+  ['愚者', 20, 'イザナギ', 'DLC', '弱:風 耐:電 無:呪 / 全書0円(オロバス×ヤクシニー)'],
+  ['愚者', 23, 'イザナギ・賊神', 'DLC', '弱:風 無:電呪 / 全書0円(アークエンジェル×ピシャーチャ)'],
+  ['愚者', 26, 'オルフェウス', 'DLC', '弱:電呪 耐:祝 / 全書0円(ケルピー×ジャックフロスト)'],
+  ['愚者', 29, 'オルフェウス・賊神', 'DLC', '弱:電呪 耐:祝 / 全書0円'],
+  ['愚者', 49, 'バグス', '集団ギロチン', '弱:核 耐:念 無:呪 / ピクシー×ピシャーチャ×ハリティー'],
+  ['愚者', 67, 'ジャアクフロスト', '集団ギロチン', '反:火呪 吸:氷 無:核 / ジャックランタン×ジャックフロスト×キングフロスト'],
+  ['愚者', 76, 'ラウール', 'DLC', '弱:祝 無:呪 / 全書0円(オセ×サキュバス等)'],
+  ['愚者', 83, 'ヴィシュヌ', 'コープMAX', '愚者MAX(12/24夜) / 弱:火 吸:氷 無:祝呪'],
+  ['愚者', 95, 'サタナエル', '2周目集団', '2周目解禁 / 全耐性 無:祝 吸:呪 / アルセーヌ他5体'],
+
+  ['魔術師', 83, 'スルト', '二身合体', '弱:氷 吸:火 / カーリー×アタバク・ジャアク×ヴァスキ'],
+  ['魔術師', 86, 'フツヌシ', 'コープMAX', '魔術師MAX(12/23) / 耐:物 弱:核 / ヨシツネ素材'],
+
+  ['女教皇', 83, 'キュベレ', 'コープMAX', '女教皇MAX / 耐:火 弱:電 無:祝 / スルト×ハスター'],
+
+  ['女帝', 40, 'ハリティー', '二身合体', '弱:風 耐:念・祝 / リャナンシー×アンズー'],
+  ['女帝', 85, 'マザーハーロット', 'コープMAX', '女帝MAX / 弱:祝 反:呪 無:電氷 / ヴィシュヌ×オンギョウキ等'],
+
+  ['皇帝', 25, 'セタンタ', '二身合体', '弱:念 耐:火祝 / アークエンジェル×ニギミタマ'],
+  ['皇帝', 84, 'オーディン', 'コープMAX', '皇帝MAX / 無:電 吸:風 反:祝呪 / ウリエル×スルト'],
+
+  ['法王', 40, 'だいそうじょう', '二身合体', '弱:呪 無:祝 / イシス×トート'],
+  ['法王', 52, 'ミシャグジさま', '二身合体', '弱:氷 吸:電 無:呪 / ミトラ×アラハバキ'],
+  ['法王', 67, 'ビシャモンテン', '二身合体', '弱:氷 吸:火 耐:祝呪 / ナーガラジャ×キングフロスト'],
+  ['法王', 76, 'コウリュウ', 'コープMAX', '法王MAX・集団 / 無:核 反:祝 無:呪 / 四聖獣(玄武青龍朱雀白虎)'],
+
+  ['恋愛', 6, 'サキミタマ', '二身合体', '弱:風 耐:氷 / ジャックランタン×バイコーン'],
+  ['恋愛', 78, 'ラファエル', '二身合体', '吸:氷 無:念祝 / ホルス×ビシャモンテン'],
+  ['恋愛', 85, 'イシュタル', 'コープMAX', '恋愛MAX / 弱:風 無:電 / サンダルフォン×フツヌシ'],
+
+  ['戦車', 30, 'アラミタマ', '二身合体', '弱:氷 耐:物 / スイキ×アンドラス'],
+  ['戦車', 38, 'ホワイトライダー', '二身合体', '弱:氷 耐:祝 反:呪 / ベルフェゴール×フウキ'],
+  ['戦車', 46, 'アテナ', 'DLC', '弱:電 耐:火 無:祝 / 全書0円'],
+  ['戦車', 50, 'アテナ・賊神', 'DLC', '弱:電 耐:火 無:祝 / 全書0円'],
+  ['戦車', 88, 'シュウ', 'コープMAX', '戦車MAX・集団 / 耐:物銃 弱:核 無:念 / ヘカトン他4体'],
+
+  ['正義', 29, 'プリンシパリティ', '二身合体', '弱:呪 耐:火 無:祝 / ハイピクシー×スザク'],
+  ['正義', 81, 'ウリエル', '二身合体', '無:火 吸:核 反:祝 / ベリアル×バアル'],
+  ['正義', 89, 'メタトロン', 'コープMAX', '正義MAX・集団 / 反:祝 耐:電風 / プリンシパリティ他5体'],
+
+  ['隠者', 49, 'コウモクテン', '二身合体', '弱:氷 耐:物・祝 / パズス×ミトラ'],
+  ['隠者', 89, 'オンギョウキ', 'コープMAX', '隠者MAX・集団 / 耐:物銃 無:電祝呪 / フウキ×スイキ×キンキ'],
+
+  ['運命', 27, 'クロト', '二身合体', '弱:氷核 無:風 / ピクシー×シルキー'],
+  ['運命', 30, 'アリアドネ', 'DLC', '弱:念 耐:銃祝 無:核 / ラミア×モスマン(全書0円)'],
+  ['運命', 35, 'ラケシス', '二身合体', '弱:電 無:風 耐:氷 / 剛毅7課題'],
+  ['運命', 39, 'アトロポス', '二身合体', '弱:火 無:風 / トート×だいそうじょう'],
+  ['運命', 42, 'アリアドネ・賊神', 'DLC', '弱:念 耐:銃祝 無:核 / 全書0円'],
+  ['運命', 46, 'フォルトゥナ', '二身合体', '弱:電 無:火 風吸 / アヌビス×ミトラス'],
+  ['運命', 56, 'アステリオス', 'DLC', '弱:氷 耐:火念 無:呪 / セト×ケルベロス(全書0円)'],
+  ['運命', 62, 'アステリオス・賊神', 'DLC', '弱:氷 耐:火念 無:呪 / ハリティー×サンダルフォン(全書0円)'],
+  ['運命', 69, 'ラクシュミ', 'コープMAX', '運命MAX / 弱:火 耐:氷 吸:祝 / ノルン×ビシャモンテン'],
+
+  ['剛毅', 31, 'ゾウチョウテン', '二身合体', '弱:風 耐:物電 / ネコショウグン×アメノウズメ'],
+  ['剛毅', 80, 'ザオウゴンゲン', 'コープMAX', '剛毅MAX / 弱:電 反:火 無:祝呪 / ドミニオン×クー・フーリン'],
+
+  ['刑死者', 42, 'ヘカトンケイル', '二身合体', '弱:祝 耐:銃 / リリム×アンズー(剛毅8課題)'],
+  ['刑死者', 82, 'アティス', 'コープMAX', '刑死者MAX / 弱:呪 反:風 耐:物 / バアル×スルト'],
+
+  ['死神', 17, 'マタドール', '二身合体', '弱:電 耐:風 / ネコマタ×モコイ'],
+  ['死神', 37, 'ヘルズエンジェル', '集団ギロチン', '弱:氷 反:火 無:呪 / アークエンジェル×マタドール×デカラビア'],
+  ['死神', 54, 'ペイルライダー', '二身合体', '弱:祝 耐:風 無:呪 / ミトラ×アヌビス'],
+  ['死神', 65, 'タナトス', 'DLC', '弱:祝 反:呪 耐:物 / ウォフマナフ×マガツイザナギ(全書0円)'],
+  ['死神', 69, 'タナトス・賊神', 'DLC', '弱:祝 反:呪 耐:物 / セト×ウォフマナフ(全書0円)'],
+  ['死神', 83, 'アリス', '特殊/MAX', '死神MAX・特殊合体 / 弱:祝 反:呪 耐:念核 / ネビロス×ベリアル'],
+
+  ['節制', 7, 'ゲンブ', '二身合体', '弱:電 無:氷 耐:念 / ピクシー×マンドレイク'],
+  ['節制', 22, 'ジコクテン', '二身合体', '弱:呪 耐:物祝 / リャナンシー×シキオウジ'],
+  ['節制', 33, 'ミトラ', '二身合体', '弱:電 無:氷祝 / タケミナカタ×ヤクシニー'],
+  ['節制', 49, 'ビャッコ', '二身合体', '弱:火 吸:氷 無:核 / キクリヒメ×アラハバキ'],
+  ['節制', 55, 'ナーガラジャ', '二身合体', '無:風 / コウモクテン×サラスヴァティ'],
+  ['節制', 77, 'ガブリエル', '二身合体', '無:念 吸:祝 / アナンタ×サンダルフォン'],
+  ['節制', 84, 'アルダー', '特殊/MAX', '節制MAX・特殊合体 / 耐:物 無:氷電 / シヴァ×パールヴァティ'],
+
+  ['悪魔', 19, 'フラロウス', '集団ギロチン', '弱:氷 無:火 耐:風核 / ベリス×エリゴール×オロバス(剛毅3)'],
+  ['悪魔', 45, 'パズス', '二身合体', '弱:祝 耐:風 無:呪 / キクリヒメ×ヴァルキリー'],
+  ['悪魔', 87, 'ベルゼブブ', 'コープMAX', '悪魔MAX / 弱:祝 吸:電 反:呪 / バアル×スルト'],
+
+  ['塔', 41, 'レッドライダー', '二身合体', '弱:祝 無:呪 / サンダーバード×ハリティー'],
+  ['塔', 44, 'マガツイザナギ', 'DLC', '弱:核 無:銃呪 耐:物 / 全書0円'],
+  ['塔', 48, 'マガツイザナギ・賊神', 'DLC', '弱:核 無:銃呪 耐:物 / 全書0円'],
+  ['塔', 51, 'セト', '集団ギロチン', '弱:祝 耐:銃 無:火・呪 / イシス×アヌビス×トート×ホルス(剛毅10)'],
+  ['塔', 59, 'ブラックライダー', '二身合体', '弱:火 吸:氷 無:呪 / ランダ×ジャターユ'],
+  ['塔', 87, 'ヨシツネ', '集団ギロチン', '要剛毅8・魔術師MAX / 無:物 耐:火 反:電祝 / オオクニヌシ他4体'],
+  ['塔', 90, 'マダ', 'コープMAX', '塔MAX / 弱:氷 吸:火 耐:念 無:核 / ウォフマナフ×オンギョウキ'],
+
+  ['星', 30, 'ネコショウグン', '集団ギロチン', '弱:風 耐:物 無:祝呪 / コダマ×スダマ×アンズー(剛毅6)'],
+  ['星', 68, 'ヴァスキ', '集団ギロチン', '弱:祝 無:氷 耐:念 / ナーガ×アナンタ×ナーガラジャ'],
+  ['星', 80, 'スラオシャ', '集団ギロチン', '要剛毅8 / 弱:呪 吸:祝 耐:銃 / ミトラ×ミトラス×メルキ×リリス×ガブリエル'],
+  ['星', 93, 'ルシファー', 'MAX/集団', '星MAX / 耐:物銃 弱:祝 吸:呪 / アヌビス他5体'],
+
+  ['月', 16, 'カグヤ', 'DLC', '弱:火 無:祝呪 耐:風 / アプサラス×ハイピクシー(全書0円)'],
+  ['月', 25, 'カグヤ・賊神', 'DLC', '弱:火 無:祝呪 耐:風 / 全書0円'],
+  ['月', 50, 'ツキヨミ', 'DLC', '弱:祝 反:銃 無:呪 耐:念 / 全書0円'],
+  ['月', 55, 'ツキヨミ・賊神', 'DLC', '弱:祝 反:銃 無:呪 耐:念 / 全書0円'],
+  ['月', 75, 'サンダルフォン', 'コープMAX', '月MAX / 耐:銃電 無:祝呪 反:祝 / フォルネウス×ドミニオン'],
+
+  ['太陽', 16, 'スザク', '二身合体', '弱:氷 耐:火 無:風 / エンジェル×サキミタマ'],
+  ['太陽', 43, 'ユルング', '二身合体', '弱:電 反:氷 / ホウオウ×アナンタ'],
+  ['太陽', 47, 'ホルス', '二身合体', '弱:念 耐:火 無:祝 / ミシャグジさま×トート'],
+  ['太陽', 66, 'ケツアルカトル', '二身合体', '弱:念 耐:風祝 / アタバク×ランダ'],
+  ['太陽', 76, 'アスラおう', 'MAX/集団', '太陽MAX / 弱:念 無:火 反:核 / 四天王(増長・持国・広目・毘沙門)'],
+
+  ['審判', 59, 'トランペッター', '集団ギロチン', '吸:氷 反:電祝 無:呪 / 4騎士(白・赤・黒・蒼白)'],
+  ['審判', 81, 'メサイア', 'DLC', '耐:物銃火氷電風念核 反:祝 弱:呪 / 全書0円'],
+  ['審判', 82, 'シヴァ', '特殊合体', '弱:核 吸:念 反:電 無:氷祝呪 / ランダ×バロン'],
+  ['審判', 87, 'ミカエル', '集団ギロチン', '要剛毅8 / 耐:物銃 反:祝 無:呪 / ガブリエル×ラファエル×ウリエル'],
+  ['審判', 90, 'メサイア・賊神', 'DLC', '耐:物銃火氷電風念核 反:祝 弱:呪 / 全書0円'],
+  ['審判', 92, 'サタン', 'コープMAX', '審判MAX / 耐:銃 反:氷呪 / 水晶髑髏×メサイア賊神等'],
+
+  ['信念', 20, 'ホウオウ', '二身合体', '弱:電 耐:氷 無:風 / ヤクシニー×マカミ(剛毅4)'],
+  ['信念', 27, 'タムリン', '集団ギロチン', '吸:電 無:祝 / ケットシー×ハイピクシー×リャナンシー'],
+  ['信念', 54, 'オオクニヌシ', '二身合体', '耐:電 無:念 弱:風 / トート×クイーンメイブ'],
+  ['信念', 84, 'ジークフリード', '二身合体', '無:物 耐:銃 吸:氷 弱:核 / フツヌシ×バアル等'],
+  ['信念', 93, 'マリア', 'コープMAX', '信念MAX(3学期) / 弱:火 無:電・祝・呪 / イシュタル×ハスター'],
+
+  ['顧問官', 12, 'クシミタマ', '二身合体', '弱:火 耐:風 / ベリス×イッポンダタラ'],
+  ['顧問官', 22, 'ニギミタマ', '二身合体', '弱:電 耐:祝呪 / アメノウズメ×イヌガミ'],
+  ['顧問官', 44, 'アナンタ', '二身合体', '弱:電 吸:氷 / だいそうじょう×アラハバキ'],
+  ['顧問官', 57, 'ヤタガラス', '二身合体', '弱:呪 耐:火 風反 / トランペッター×リリム等'],
+  ['顧問官', 62, 'セイリュウ', '二身合体', '弱:核 耐:氷 / オオクニヌシ×ラクシュミ'],
+  ['顧問官', 80, 'ウォフ・マナフ', 'コープMAX', '顧問官MAX / 耐:電 弱:風 吸:祝 無:呪 / ガブリエル×サンダルフォン'],
+
+  ['世界', 80, '伊邪那岐大神', 'DLC', '耐:物銃火氷電風念核 / 全書0円'],
+  ['世界', 89, '伊邪那岐大神・賊神', 'DLC', '耐:物銃火氷電風念核 / 全書0円']
+];
+
+const ARCANAS = ['すべて','愚者','魔術師','女教皇','女帝','皇帝','法王','恋愛','戦車','正義','隠者','運命','剛毅','刑死者','死神','節制','悪魔','塔','星','月','太陽','審判','信念','顧問官','世界'];
+
+const MONTHS = [
+  {
+    name: '4月',
+    sub: 'カモシダ',
+    lv: '目標Lv：10 ／ 知1・度2・器2・優2・魅2',
+    note: 'カモシダパレス（4/18〜5/1、予告状期限4/30）｜4/18以降に自室段ボールから無料DLC（植物栄養剤×5等）を受取っておくこと',
+    encounters: ['jack_l','pixie','mandrake','agathion','bicorn','incubus','cait','silky','kelpie','succubus','berith'],
+    mementos: [],
+    recs: ['silky','berith','slime','orpheus_f','kaguya','izanagi_o'],
+    days: [
+      ['4/14(木)', '強制イベント（渋谷で杏と会話）', '自由行動不可', 'チュートリアル期間'],
+      ['4/15(金)', '強制イベント（パレス潜入3回目）｜恋愛(杏)0→1', '魔術師(モルガナ)0→1（自動）', '合体解禁。ピクシー等を確保'],
+      ['4/16(土)', '授業(チョーク避け不可)｜放課後：診療所イベント', '自由行動不可', '診療所（武見内科医院）解禁'],
+      ['4/17(日)', '昼：ミリタリーショップイベント', '作業机片付け｜キーピック×1作成（器用さ+3）', '潜入道具作成解禁'],
+      ['4/18(月)', '自由行動解禁｜図書室『海賊伝説』借｜花屋で栄養剤(DLC有なら不要)＆リサイクル店『DVDプレイヤー』『ブリキの留め金×2』購入｜死神(武見)解禁0→1(度胸+2)', '段ボールから無料DLC受取｜クロスワード『シンガッキ』(知識+2)｜自室片付け(本2冊入手)', 'カモシダパレス攻略開始。渋谷自販機でSP回復飲料も買っておく'],
+      ['4/19(火)', '授業『両方同じ長さ』(知識+2)｜レンタル店年間会員になり『Xフォルダー』借｜戦車(竜司)1→2', '観葉植物に栄養剤(優しさ+3)｜DVD『Xフォルダー①』(度胸+3)', '戦車選択肢：期待してる 等（戦車ペルソナ不要）'],
+      ['4/20(水)', '朝読書『海賊伝説①』｜カモシダパレス①（オタカラルート確保＋イシ3つ回収）', '潜入道具作成（器用さ+3）', 'SPがきつければ途中帰還し4/24でルート確保でも可'],
+      ['4/21(木)', '渋谷本屋で本購入(片付け法/プチ公/魅惑)｜バイト応募｜コンビニバイト(魅力↑)', '四茶夜外出解禁｜DVD『Xフォルダー②』(度胸+3)', '本屋で買った本は空き時間に読んでいく'],
+      ['4/22(金)', 'レンタル店『WITHゴースト』借｜戦車(竜司)2→3（要戦車ペルソナ）', '読書『海賊伝説②』(度胸+5→ランク2)', '戦車選択肢：ケンカはやめろ／落ち着け／怒って当然'],
+      ['4/23(土)', '授業『全部』(知識+2)｜図書室『大盗賊・ゾロ』借｜死神(武見)1→2（要度胸2・死神ペルソナ）', '法王(惣治郎)解禁0→1(優しさ+3)', '以降、死神は活動後3日間空ける必要あり'],
+      ['4/24(日)', '渋谷地下『美肌青汁』(5000円・魅力+2→ランク2)｜TV通販確認｜花屋バイト(優しさ+3) ※パレス未確保なら本日確保', 'DVD『WITHゴースト①』(優しさ+3)', '以降、毎週日曜日は渋谷地下の青汁＆TV通販チェック'],
+      ['4/25(月)', '朝読書『大盗賊・ゾロ①』｜授業『悪いと確信しての行動→正しいと確信しての行動』(魅力+2)｜アジトで予告状送付', 'DVD『WITHゴースト②』(優しさ+3)', '授業は杏を助けるため魅力UP'],
+      ['4/26(火)', 'カモシダパレス②（ボス撃破）｜魔術師(モルガナ)1→2', '潜入道具作成（器用さ+3）', '推奨Lv10。ベリスやシルキー、DLCのオルフェウス(f)が有効'],
+      ['4/27(水)', '授業『四色定理』(知識+2)｜レンタル店『バブリーヒル高校白書』借｜死神(武見)2→3（要死神ペルソナ・度胸+2）', 'クロスワード『ハナミ』(知識+2)｜法王(惣治郎)1→2（要法王ペルソナ・優しさ+3）', '死神選択肢：構わない／当然だ｜法王：コーヒーの淹れ方／怪しい／話がある'],
+      ['4/28(木)', '戦車(竜司)3→4（要戦車ペルソナ）', '法王(惣治郎)2→3（要法王ペルソナ・優しさ+3）', '戦車：気になるのか？／竜司は終わってない｜法王：中挽き／美味しい／面倒臭い'],
+      ['4/29(金)', '渋谷映画館『タンクトップ・ミリオネア』(度胸+5)', 'ルブランで勉強(知識+3)', 'カモシダパレスルート確保最終期限'],
+      ['4/30(土)', '朝読書『大盗賊・ゾロ②』(優しさ+5→ランク2)｜授業『人物→才能→優秀な人』(知識+2)｜図書室『大怪盗・アルセーヌ』借｜死神(武見)3→4（度胸+2）', 'DVD『バブリーヒル高校白書①』(魅力+3)', '死神選択肢：武見先生が治す／嬉しそうだ／反省してます｜予告状期限']
+    ]
+  },
+  {
+    name: '5月',
+    sub: 'マダラメ',
+    lv: '目標Lv：19↑ ／ 知3・度3・器3・優2・魅2',
+    note: 'マダラメパレス（5/18〜6/4、予告状期限6/3）｜5/11〜13中間テスト｜丸喜(3学期必須)・川上(最優先)・吉田(11/13期限)解禁',
+    encounters: ['mokoi','koropok','hua_po','regent','jack_f','apsaras','koppa','onmoraki','uzume','inugami','shisa','makami','shiki','nue'],
+    mementos: ['obariyon','angel','slime','kodama','archangel'],
+    recs: ['uzume','shiki','kaguya','orpheus_f','task1','task2','task3'],
+    days: [
+      ['5/1(日)', '渋谷地下『極苦青汁』(度胸+2)｜TV通販確認｜花屋バイト(優しさ+3)', 'DVD『バブリーヒル高校白書②』(魅力+3)', '各店舗の月次商品補充。パレス最終期限'],
+      ['5/2(月)', '強制イベント（理事会開催・鴨志田改心）', 'クロスワード『ゴールデンウィーク』(知識+2)｜ルブラン勉強(知識+3)', '昼は自由行動不可'],
+      ['5/3(火)', '強制イベント（ルブラン手伝い）', '自由行動不可', ''],
+      ['5/4(水)', '強制イベント（モデルガン換金）', '自由行動不可', ''],
+      ['5/5(木)', '強制イベント（怪盗団結成・マイパレス解禁）｜愚者(イゴール)2→3', '自由行動不可', '選択肢：魚→巨大スイーツ→肉→ごはん'],
+      ['5/6(金)', '授業(チョーク避け不可・知識自動UP)｜月(三島)解禁0→1｜本屋で『メジエドの脅威』『グッパーGIRL』等購入｜恋愛(杏)1→2（要恋愛ペルソナ）', '夜遠出解禁｜駅前広場で吉田と会話｜地下で牛丼屋応募→牛丼屋バイト①(器用さ+3)', '吉田コープ条件＆牛丼屋バイト開始'],
+      ['5/7(土)', '授業『運命の女』(知識+2)｜メメントス強制潜入（しつこい元カレ撃破）', '読書『心がおちつく片付け法①』', 'ジョゼ初遭遇。以降は依頼を溜めてまとめて潜る'],
+      ['5/8(日)', '渋谷地下『温泉青汁』(優しさ+2)｜TV通販確認｜恋愛(杏)2→3（要恋愛ペルソナ）', '牛丼屋バイト②(器用さ+5)｜月(三島)1→2（自動イベント）', '牛丼屋バイト2回目達成（太陽条件進行）'],
+      ['5/9(月)', 'リクエスト『傲慢なイジメっ子の牙』発生｜杏から試験勉強の誘い(知識+3・杏↑)', '駅前広場で吉田と再会話（太陽解禁条件進行）', ''],
+      ['5/10(火)', '授業『平安時代』(知識+2)｜死神(武見)4→5（要死神ペルソナ・度胸+2）', 'クロスワード『ゴカツビョウ』(知識+2)｜竜司と試験勉強(知識+5・竜司↑)', '死神：いつ完成する？／武見のため'],
+      ['5/11(水)', '中間テスト1日目：源義経／源頼朝／頼朝が勝った／弱者', '自由行動不可', 'テスト期間突入'],
+      ['5/12(木)', '中間テスト2日目：認知／どっちも', '自由行動不可', ''],
+      ['5/13(金)', '中間テスト3日目：悪魔の辞典／ファム・ファタル｜顧問官(丸喜)強制解禁0→1→2', '自由行動不可', '顧問官は3学期突入に必須（11/17迄に9）'],
+      ['5/14(土)', '中間テスト4日目（祐介と初対面）', '自由行動不可', ''],
+      ['5/15(日)', '強制イベント（斑目の個展見学）', 'TV通販確認｜自由行動不可', ''],
+      ['5/16(月)', '授業『プラシーボ効果』(知識+2)｜マダラメパレス強制潜入', '自由行動不可', ''],
+      ['5/17(火)', '強制イベント（アジト移動）', '潜入道具作成（器用さ+3）', ''],
+      ['5/18(水)', 'マダラメパレス攻略開始｜剛毅(双子)最速解禁｜死神(武見)5→6（度胸+2）', 'クロスワード『ギャラリー』(知識+2)｜太陽(吉田)解禁0→1（駅前広場）', '死神：向いてると思う／武見のためなら｜以降吉田は月・太陽不要で高上昇'],
+      ['5/19(木)', '授業『葛飾北斎』(知識+2)｜マダラメパレス①（中庭まで進めて祐介加入）', 'TVクイズ『騒音で相手をノイローゼにした』(知識+2)｜潜入道具作成(器用さ+3)', '特性解禁。道中でシーサーやアメノウズメ確保'],
+      ['5/20(金)', '中間テスト結果発表(魅力↑)｜マダラメパレス②（宝物殿侵入→現実解除イベント）', '自室段ボールからDLCスキルカード受取｜読書『大怪盗・アルセーヌ①』', '電気椅子処刑解禁（マカミで『フレイ』カード可）'],
+      ['5/21(土)', '朝読書『大怪盗・アルセーヌ②』(知識+5)｜授業『1:1.414』(知識+2)｜図書室『伝承の義賊』借｜マダラメパレス③（ルート確保）', '観葉植物に栄養剤(優しさ+3)｜読書『心がおちつく片付け法②』(器用さ+5)', '剛毅(双子)1〜2を余力があれば達成しておく'],
+      ['5/22(日)', '渋谷地下『活性青汁』(器用さ+2)｜TV通販確認｜アジトで予告状送付', '太陽(吉田)1→2(魅力↑)', '太陽は選択肢を前向きな回答にする'],
+      ['5/23(月)', '授業『共に→感覚→共感覚』(知識+2)｜マダラメパレス④（ボス撃破）｜魔術師2→3｜愚者3→4', '潜入道具作成（器用さ+3）', 'マダラメ戦：全体攻撃やDLCカグヤが大活躍'],
+      ['5/24(火)', '朝読書『伝承の義賊①』｜戦車(竜司)3→4（※未達なら。済なら杏か丸喜）', '三島と会話『メイドルッキンパーティー』イベント', '川上コープ解禁の前提イベント'],
+      ['5/25(水)', '教室棟2F職員室前で川上と会話｜顧問官(丸喜)2→3（要顧問官ペルソナ）', 'ルブラン赤電話から川上を呼ぶ｜節制(川上)解禁0→1（要度胸3・5000円）', '節制は最優先（ランク9・10のメリット絶大）'],
+      ['5/26(木)', '授業『コナン・ドイル』(知識+2)｜死神(武見)6→7（度胸+2）', 'TVクイズ『自白は証拠の『女王』』(知識+2)｜クロスワード『カフンショウ』(知識+2)｜読書『魅惑の会話術①』', '死神7で診療所の品が半額に。『貼る大気功』購入推奨'],
+      ['5/27(金)', '顧問官(丸喜)3→4（要顧問官ペルソナ）', '節制(川上)1→2（要節制ペルソナ・5000円）', '丸喜：嘘じゃない／もう一歩／お前ならやれる 等'],
+      ['5/28(土)', '戦車(竜司)4→5（要戦車ペルソナ）', '節制(川上)2→3（要節制ペルソナ・5000円）', '就寝後に竜司から日曜の遊び誘い（受ける）'],
+      ['5/29(日)', '渋谷地下『美肌青汁』(魅力+2)｜TV通販確認｜竜司と休日イベント', '太陽(吉田)2→3(魅力↑)', '夜に竜司から映画誘い（任意）'],
+      ['5/30(月)', '強制：清掃活動イベント｜信念(芳澤)解禁0→1', 'ルブラン勉強(知識+3)', '芳澤は12/24までにランク5必須'],
+      ['5/31(火)', '授業『ジョン・シルバー』(知識+2)｜メメントス潜入（リクエスト消化・金策）', 'クロスワード『ニホンガ』(知識+2)｜潜入道具作成（器用さ+3）', '『傲慢なイジメっ子の牙』『町から猫が消えたなら』等クリア']
+    ]
+  },
+  {
+    name: '6月',
+    sub: 'カネシロ',
+    lv: '目標Lv：27↑ ／ 全ステ3以上（知識4目標）',
+    note: 'カネシロパレス（6/21〜7/8、予告状期限7/7）｜6/5吉祥寺＆ダーツ解禁｜6/18新宿解禁｜6/25〜千早・一二三解禁',
+    encounters: ['queen_n','highpixie','orobas','nekomata','blackooze','leanan','oni','yaksini','orthrus','rakshasa','take'],
+    mementos: ['ippon','eligor','sudama'],
+    recs: ['leanan','nigi','setanta','izanagi_p','task4','task5','task6','task7'],
+    days: [
+      ['6/1(水)', '本屋で『凄訳・賢人たちの言葉』『大人の納得デート』購入｜高級スーパー『かすていら』購入｜恋愛(杏)3→4', 'ルブラン勉強(知識+3)', '各店舗の商品補充。花粉注意報'],
+      ['6/2(木)', '図書室『妖艶の踊り子』借｜戦車(竜司)5→6（要戦車ペルソナ）', 'TVクイズ『預かる保護司に給料は出ない』(知識+2)｜法王(惣治郎)3→4（要法王ペルソナ）', '戦車6：ウチ来る？／仲間が信じられない？／わかる'],
+      ['6/3(金)', '朝読書『伝承の義賊②』(度胸+5)｜顧問官(丸喜)4→5（要顧問官ペルソナ）', 'クロスワード『キョショウ』(知識+2)｜節制(川上)3→4（要節制ペルソナ）', '節制を優先して進める'],
+      ['6/4(土)', '授業『ハロー効果』(知識+2)｜恋愛(杏)4→5（要恋愛ペルソナ）', '節制(川上)4→5（要節制ペルソナ）', ''],
+      ['6/5(日)', '強制：吉祥寺お出掛け（案内所で知識+2、ダーツ・ビリヤード解禁）', '渋谷地下『美肌青汁』(魅力+2)｜太陽(吉田)3→4', '吉祥寺・レトロゲーム発売。老人狂騒曲発生'],
+      ['6/6(月)', '授業(チョーク避け・成功で魅力+3)｜ビリヤード（全員集合・器用さ等UP）', '観葉植物に栄養剤(優しさ+5)｜特別刑務①『ビッグバンバーガー』（マハラギ・マハブフ）', 'メメントス節制奪われし路解放。特別刑務開始'],
+      ['6/7(火)', '授業『脚の数』(知識+2)｜月(三島)2→3', 'クロスワード『キシャカイケン』(知識+2)｜特別刑務②『渋谷映画館』（フレイ・サイ）', '特別刑務②で得たフレイカードで剛毅ランク2達成可'],
+      ['6/8(水)', '授業『20世紀』(知識+2)｜信念(芳澤)1→2（選択肢：さすがだ 等）', 'ダーツ（仲間を呼んでバトンタッチ強化）', ''],
+      ['6/9(木)', '社会科見学①（スポット水道橋解放）', '月(三島)3→4', '昼は自由行動不可'],
+      ['6/10(金)', '社会科見学②｜正義(明智)強制解禁0→1', '節制(川上)5→6（要節制ペルソナ）', '明智は11/17期限（ランク8目標）'],
+      ['6/11(土)', '強制イベント（怪盗団鍋パーティー）｜愚者(イゴール)4→5', '自由行動不可', 'ペルソナ所持枠が10体に増加'],
+      ['6/12(日)', '渋谷地下『活性青汁』(器用さ+2)｜TV通販確認｜恋愛(杏)5→6（要恋愛ペルソナ）', '太陽(吉田)4→5(魅力↑)', '6/12〜18吉祥寺サカイ出現。竜司からダーツ誘い'],
+      ['6/13(月)', '授業『緑色』(知識+2)｜メメントス潜入（リクエスト消化・金策10万円目標）', '銭湯（魅力+3・度胸+2）', '千早コープ用に10万円貯めておく'],
+      ['6/14(火)', '渋谷ビッグバンチャレンジ2段階目（知識・度胸・魅力・器用さ+3）', '法王(惣治郎)4→5（要法王ペルソナ）', ''],
+      ['6/15(水)', '朝読書『グッパーGIRL』(原宿解放)｜授業『硬貨』(知識+2)｜学園内情報収集→戦車(竜司)6→7', '節制(川上)汎用イベント（好感度調整）', '戦車7『瞬殺』解禁（探索効率が劇的に上がる）'],
+      ['6/16(木)', '授業サボり読書『魅惑の会話術②』(魅力+5)｜渋谷情報収集→死神(武見)7→8（要魅力4）', 'クロスワード『コロモガエ』(知識+2)｜正義(明智)1→2（要正義ペルソナ）', '武見魅力4未達なら銭湯や映画で補う'],
+      ['6/17(金)', '恋愛(杏)6→7（要恋愛ペルソナ）', '節制(川上)6→7（要節制ペルソナ）', ''],
+      ['6/18(土)', '皇帝(祐介)解禁0→1', '強制イベント（新宿エリア解放・千早と大宅遭遇）', '夜、新宿に行けるようになる'],
+      ['6/19(日)', '強制イベント（異世界セントラル街情報収集）', 'TV通販確認｜自由行動不可', ''],
+      ['6/20(月)', '授業『スマホ』(魅力+2)｜カネシロパレス強制潜入｜真加入｜魔術師3→4', '自由行動不可', ''],
+      ['6/21(火)', '授業(チョーク避け)｜新宿本屋で『魂がふるえる映像技法』『ものづくりのイロハ』『ダーツテク』購入｜新宿花屋で天然栄養剤×6購入｜死神(武見)7→8(未達なら)', '正義(明智)2→3（要知識3・魅力3・正義ペルソナ）', 'カネシロパレス攻略開始・合体警報解禁'],
+      ['6/22(水)', 'カネシロパレス①（オタカラルート確保まで一気に進める）', 'クロスワード『キャッシュ』(知識+2)｜観葉植物に天然栄養剤(優しさ+5)', '要10万円以上確保（ホーリーストーン代）'],
+      ['6/23(木)', '朝読書『魂がふるえる映像技法』(映像効果UP)｜授業『教皇』(知識+2)｜図書室『幻の女教皇』借｜予告状送付', 'TVクイズ『無一文なのに食事を注文した』(知識+2)｜悪魔(大宅)解禁0→1(魅力+3)', '大宅は新宿「にゅぅカマー」'],
+      ['6/24(金)', 'カネシロパレス②（ボス撃破）｜魔術師(モルガナ)4→5', '新宿で千早に10万円払いホーリーストーン購入｜読書『ものづくりのイロハ』(作成数2倍)', '運命コープ解禁条件②'],
+      ['6/25(土)', '授業サボり読書『幻の女教皇①』｜女教皇(真)解禁0→1（要知識3・魅力3）', '節制(川上)7→8（要節制ペルソナ）', '神田解放SNS発生'],
+      ['6/26(日)', '渋谷地下『極苦青汁』(度胸+2)｜TV通販(黒い石等)｜信念(芳澤)2→3（要信念ペルソナ）', '星(一二三)解禁0→1（要魅力3・知識+2）', '一二三は神田・教会。6/26〜7/2サカイ出現'],
+      ['6/27(月)', '授業『犬』(知識+2)｜皇帝(祐介)1→2（要皇帝ペルソナ）', '特別刑務③『スポーツジム』（アドバイス・カウンタ）', ''],
+      ['6/28(火)', '女教皇(真)1→2（要女教皇ペルソナ）', '新宿で千早と会話（リクエスト『暴力彼氏の事情』発生）', '運命コープ解禁条件③'],
+      ['6/29(水)', '授業『金』(知識+2)｜学園で川上8#イベント（『メイド・イン・ヘル』発生）→メメントス潜入（リクエスト一掃＆瞬殺稼ぎ）', '太陽(吉田)5→6', 'メメントスで『暴力彼氏の事情』『メイド・イン・ヘル』『老人狂騒曲』等消化'],
+      ['6/30(木)', '皇帝(祐介)2→3（要皇帝ペルソナ）', 'クロスワード『バイウゼンセン』(知識+2)｜月(三島)4→5', '']
+    ]
+  },
+  {
+    name: '7月',
+    sub: 'フタバ',
+    lv: '目標Lv：37↑ ／ 知5・他4前後（7/13〜期末試験）',
+    note: 'フタバパレス（7/26〜8/20）｜7/1図書室『速読術』必須｜7/13〜16期末テスト｜7/26〜28でフタバパレス最速クリア推奨',
+    encounters: ['scone','sandman','naga','anzu','isis','lamia','andras','anubis','thoth'],
+    mementos: ['fuki','suiki','kinki','choronzon','kurama'],
+    recs: ['sandman','princi','aramitama','decarabia','kaguya','orpheus_f','task6','task7','task8'],
+    days: [
+      ['7/1(金)', '朝読書『幻の女教皇②』(優しさ+5)｜授業『蛮頭』(知識+2)｜図書室『図解・なっとく速読術』借｜本屋新刊＆サマーマンモス宝くじ購入｜信念(芳澤)3→4', '星(一二三)1→2（要星ペルソナ・知識+2）', '『速読術』は最優先で借りる。宝くじ購入忘れずに'],
+      ['7/2(土)', '授業サボり読書『図解・なっとく速読術』(読了・以降読書速度2倍)｜戦車(竜司)7→8（要戦車ペルソナ）', '運命(千早)解禁0→1（リクエスト達成報告）', '以降、千早の『開運占い』で人間ステ上げ効率化'],
+      ['7/3(日)', '渋谷地下『魚介青汁』(知識+2)｜TV通販確認｜竜司と市ヶ谷で釣りイベント（スポット市ヶ谷解放）', '太陽(吉田)6→7', ''],
+      ['7/4(月)', '朝読書『噂の心霊体験』(速読1回読了・度胸+5)｜授業『ユリウスとアウグストゥス』(知識+2)｜皇帝(祐介)3→4（要皇帝ペルソナ）', '節制(川上)8→9（要節制ペルソナ・恋人可）', ''],
+      ['7/5(火)', '恋愛(杏)7→8（要恋愛ペルソナ）', '悪魔(大宅)1→2（要悪魔ペルソナ・魅力+3）', ''],
+      ['7/6(水)', '授業サボり読書『凄訳・賢人たちの言葉』(速読1回読了・知識+5)｜女教皇(真)2→3（要女教皇ペルソナ）', '正義(明智)3→4（要正義ペルソナ）', '知識5へ向けて試験前追い込み'],
+      ['7/7(木)', '授業『天の川→そうめん』(魅力+2)｜戦車(竜司)8→9（要戦車ペルソナ・恋人選択なし）', 'クロスワード『ドラッグ』(知識+2)｜節制(川上)9→MAX（マッサージ解禁）', '川上MAXでパレス・メメントス後の夜外出が可能に'],
+      ['7/8(金)', '朝読書『プロに学ぶダーツテク』(速読1回読了)｜恋愛(杏)8→9（恋人選択可）', '運命(千早)1→2（要運命ペルソナ）', 'カネシロパレス期限'],
+      ['7/9(土)', '授業『三角形』(知識+2)｜審判(冴)強制解禁0→1', '特別刑務④『神田・教会』（サマリカーム）', '金城支払い要求日'],
+      ['7/10(日)', '強制イベント（昼自由不可）', 'DVD『ランニングデッド』鑑賞（又は読書）', 'リクエスト『淀んだ瞳のネトスト女子』発生'],
+      ['7/11(月)', '授業『長い間覚えてる記憶→無限に近い量→ずっと消えない』＋チョーク避け｜皇帝(祐介)4→5（要皇帝ペルソナ）', '運命(千早)2→3（要運命ペルソナ）', '7/11からメメントス美徳奪われし路解放'],
+      ['7/12(火)', '授業『泥棒』(知識+2)｜戦車(竜司)9→MAX', 'クロスワード『ナツヤスミ』(知識+2)｜星(一二三)2→3（要星ペルソナ・知識+2）', '戦車MAX到達'],
+      ['7/13(水)', '期末テスト1日目：64度／諸葛亮／生首／生首の代用品', '自由行動不可', '知識5＋全問正解で学年トップ狙い'],
+      ['7/14(木)', '期末テスト2日目：タラバガニ・ヤドカリ上科／経済が混乱した', '自由行動不可', ''],
+      ['7/15(金)', '期末テスト3日目：犬と猫が降る／鬼のはらわた', '自由行動不可', ''],
+      ['7/16(土)', '期末テスト4日目', '自由行動不可', ''],
+      ['7/17(日)', '強制：肉フェスイベント', '渋谷地下『魚介青汁』(知識+2)｜レンタル『牢獄ブレイク』借｜杏の誘いで映画鑑賞(魅力+10)', ''],
+      ['7/18(月)', '強制：花火大会イベント', '自由行動不可', ''],
+      ['7/19(火)', '期末試験結果発表(魅力↑)｜死神(武見)8→9（恋人選択可）', '惣治郎から『伊達男のハンドミラー』受取｜クロスワード『キマツシケン』(知識+2)｜運命(千早)3→4', ''],
+      ['7/20(水)', '昼自由なし（ストーリー進行）', 'DVD『牢獄ブレイク』(器用さ↑・ルブラン内のみ)', ''],
+      ['7/21(木)', '昼自由なし（ストーリー進行）', '潜入道具作成（ものづくりのイロハ効果で2倍作成）', ''],
+      ['7/22(金)', '四軒茶屋で双葉の聞き込みイベント', '読書『メジエドの脅威』(速読1回読了・知識+5)', ''],
+      ['7/23(土)', '昼自由なし（ストーリー進行）', '読書『プチ公物語』(優しさ↑・ルブラン内のみ)', ''],
+      ['7/24(日)', '夏休み開始｜高級寿司屋打ち上げ｜審判(冴)1→2（銀座解放）', '自由行動不可', ''],
+      ['7/25(月)', 'フタバパレス強制潜入｜魔術師(モルガナ)5→6', '1階トイレ清掃(優しさ+2)｜観葉植物に天然栄養剤(優しさ+5)', 'アジトが屋根裏に変更'],
+      ['7/26(火)', 'リサイクル店『レトロゲームセット』購入｜本屋新刊購入｜フタバパレス①（オタカラルート確保まで）', '川上マッサージ→開運占い→運命(千早)4→5（相性占い解禁）', '千早5『相性占い』は全コープMAXの要。アンズーから『アルミ板』回収推奨'],
+      ['7/27(水)', 'アジトで予告状送付（7/28最速クリアのため）', 'クロスワード『ハナビ』(知識+2)｜特別刑務⑤『品川・水族館』', '7/28までにクリアすると7/30の真休日イベントが発生'],
+      ['7/28(木)', 'フタバパレス②（ボス撃破）', '川上マッサージ→星(一二三)3→4（要星ペルソナ・知識+2）', 'ワカバ戦は物理反射や銃攻撃、DLCカグヤ等が有効。就寝後明智誘い'],
+      ['7/29(金)', '明智と休日イベント（スポット品川解放）', '太陽(吉田)7→8(魅力↑)', '就寝後に真から休日の誘い'],
+      ['7/30(土)', '真と休日イベント（スポット池袋解放）', '正義(明智)4→5（要正義ペルソナ）', ''],
+      ['7/31(日)', '渋谷地下『美肌青汁』(魅力+2)｜恋愛(杏)9→MAX（又は女教皇3→4）', '法王(惣治郎)5→6（要法王ペルソナ）', 'ジャズクラブは8月以降も活用']
+    ]
+  },
+  {
+    name: '8月',
+    sub: '夏休み',
+    lv: '目標Lv：37↑ ／ 全ステ4以上（知識5目標）',
+    note: 'フタバパレス期限8/20（7/28クリア済前提）｜8/23〜28双葉特訓で昼不可｜8/31双葉コープ解禁(優しさ4)・秋葉原解放・所持枠12',
+    encounters: ['scone','sandman','naga','anzu','isis','lamia','andras','anubis','thoth'],
+    mementos: ['pisaca'],
+    recs: ['princi','aramitama','decarabia','task6','task7','task8','task9','task10'],
+    days: [
+      ['8/1(月)', '祐介休日イベント(魅力+5・選択肢：図書館に行けば？) ※パレス未完なら本日迄にクリア', '星(一二三)2→3（要星ペルソナ・知識+2）', '各商店の商品補充。千早『相性占い』を毎日活用'],
+      ['8/2(火)', '魔術師や女教皇(真)3→4（要女教皇ペルソナ） ※未クリアなら本日予告状・クリア', '運命(千早)5→6（要運命ペルソナ）', 'リクエスト『俺たちは奴隷じゃない』発生'],
+      ['8/3(水)', '竜司休日イベント(自宅DVD要)｜恋愛(杏)未完ならMAXへ', 'クロスワード『ヒートアイランド』(知識+2)｜刑死者(岩井)解禁0→1（要度胸4・器用さ+3）', 'リクエスト『無差別暴行事件を追え』発生。スポーツ店でプロテイン購入'],
+      ['8/4(木)', '祐介休日イベント(魅力+5)｜死神(武見)9→MAX', 'TVクイズ『車を乗り回したが、返した』(知識+2)｜特別刑務⑥『原宿』', 'リクエスト『猫は死して恨みを残す』発生'],
+      ['8/5(金)', '皇帝(祐介)5→6（要皇帝ペルソナ）', '夜：祐介の映画誘い『オレ・ミゼラブル』(優しさ+10)', '就寝後、杏から休日の誘い'],
+      ['8/6(土)', '杏と休日イベント（スポット明治神宮前解放）', '夜：真からビリヤード誘い（技術ランクUP・魅力等↑）', ''],
+      ['8/7(日)', '渋谷地下『温泉青汁』(優しさ+2)｜TV通販確認｜メメントス潜入（8月前半リクエスト一掃＆瞬殺稼ぎ）', '川上マッサージ→太陽(吉田)8→9(魅力↑)', '8/7〜13サカイ出現。ジャズクラブ：マハタルンダ'],
+      ['8/8(月)', '祐介休日イベント(自宅DVD要)｜女教皇(真)4→5（要女教皇ペルソナ）', 'クロスワード『キモダメシ』(知識+2)｜刑死者(岩井)1→2（要刑死者ペルソナ・器用さ+3）', ''],
+      ['8/9(火)', '皇帝(祐介)6→7（要皇帝ペルソナ）', '悪魔(大宅)2→3（要悪魔ペルソナ・魅力+3）', '千早の開運・相性占いで好感度不足を事前に補う'],
+      ['8/10(水)', '女教皇(真)5→6（要魅力5・女教皇ペルソナ）', '星(一二三)4→5（要星ペルソナ・知識+2）', '真5→6に魅力5が必要なため不足時は銭湯・映画へ'],
+      ['8/11(木)', '祐介休日イベント(ファミリードライブ要)｜又は信念(芳澤)4→5', '運命(千早)6→7（要運命ペルソナ）', '芳澤は5で一旦上限（12/24迄に達成でOK）'],
+      ['8/12(金)', 'リサイクルショップで『ファミコン(ゲーム機)』等購入｜皇帝(祐介)7→8', '悪魔(大宅)3→4（要悪魔ペルソナ・魅力+3）', ''],
+      ['8/13(土)', '竜司休日イベント(ファミリードライブ要)｜又は女教皇(真)6→7', '刑死者(岩井)2→3（要刑死者ペルソナ・器用さ+3）', ''],
+      ['8/14(日)', '渋谷地下『極苦青汁』(度胸+2)｜TV通販確認｜メメントス潜入（残リクエスト＆金策）', '川上マッサージ→太陽(吉田)9→MAX（魅力↑）', '太陽MAX到達（11/13期限の吉田を早期完了）。就寝後真誘い'],
+      ['8/15(月)', '真と休日イベント（スポット神保町解放・一二三も登場）', '星(一二三)5→6（要星ペルソナ・知識+2）', '夜、祐介からジャズクラブ誘い'],
+      ['8/16(火)', '皇帝(祐介)8→9（要皇帝ペルソナ）', '法王(惣治郎)6→7（要優しさ5・法王ペルソナ）', '法王6→7は優しさ5が必要（未達なら植物栄養剤や花屋）'],
+      ['8/17(水)', '女教皇(真)7→8（要女教皇ペルソナ）', 'クロスワード『ヒヤケ』(知識+2)｜刑死者(岩井)3→4（要刑死者ペルソナ・器用さ+3）', ''],
+      ['8/18(木)', '皇帝(祐介)9→MAX', '月(三島)5→6（三島はペルソナ不要）', '皇帝MAX到達'],
+      ['8/19(金)', '信念(芳澤)4→5（未達なら本日でランク5完了）', '正義(明智)5→6（要正義ペルソナ）', 'フタバパレスルート確保最終期限（7月未クリアの場合）'],
+      ['8/20(土)', '神保町の本屋で本購入＆読書｜又は女教皇(真)8→9（恋人可）', '悪魔(大宅)4→5（要悪魔ペルソナ・魅力+3）', 'フタバパレス攻略最終期限（7月未クリアの場合）'],
+      ['8/21(日)', '渋谷地下『活性青汁』(器用さ+2)｜TV通販確認｜自由行動（未達成コープや本読書）', '星(一二三)6→7（要星ペルソナ・知識+2）', 'Xデー（メジエド撃破日）'],
+      ['8/22(月)', '強制：サマーマンモス宝くじ結果発表｜愚者6→7｜審判2→3', '星(一二三)7→7②(要知識5・リクエスト『ステージママに勝負手を』発生)', '8/22〜27サカイ出現。知識5なら即発生'],
+      ['8/23(火)', '強制：双葉の特訓イベント①（昼自由不可）', '運命(千早)7→7②(リクエスト『暴け！霊能力者のトリック』発生)', ''],
+      ['8/24(水)', '強制：双葉の特訓イベント②（昼自由不可）', '法王(惣治郎)7→7②(リクエスト『遺産を狙う悪い伯父さん』発生)', '以降9月上旬までにメメントスで各専用依頼を片付ける'],
+      ['8/25(木)', '強制：双葉の特訓イベント③（昼自由不可）', 'クロスワード『ネッタイヤ』(知識+2)｜特別刑務⑦『吉祥寺・メイドカフェ』', 'メイドカフェ報酬等でスキルカード収集'],
+      ['8/26(金)', '強制：双葉の特訓イベント④（昼自由不可）', '刑死者(岩井)4→5（要刑死者ペルソナ・器用さ+3）', ''],
+      ['8/27(土)', '強制：双葉の特訓イベント⑤（昼自由不可）', '悪魔(大宅)5→6（要悪魔ペルソナ・魅力+3）', ''],
+      ['8/28(日)', '強制：双葉の特訓イベント⑥（昼自由不可）', 'TV通販確認｜月(三島)6→7', ''],
+      ['8/29(月)', '強制：海水浴イベント｜魔術師(モルガナ)6→7', '自由行動（読書や映画・ジム等でステ調整）', 'リクエスト『悪どい地上げ屋に鉄槌を』発生'],
+      ['8/30(火)', '強制：ルブランで夏休み宿題勉強会', 'クロスワード『ハッキング』(知識+2)｜夜：読書やDVD', ''],
+      ['8/31(水)', '秋葉原エリア解放｜隠者(双葉)解禁0→1（要優しさ4）｜愚者7→8', '観葉植物に栄養剤(優しさ+5)｜法王や刑死者など進行', '所持ペルソナ上限が最大12体に']
+    ]
+  },
+  {
+    name: '9月',
+    sub: 'オクムラ',
+    lv: '目標Lv：44↑ ／ 9月中盤にALL5目標',
+    note: 'オクムラパレス（9/19〜10/10）｜9/7〜12修学旅行｜9/5〜信也(塔)解禁｜渋谷で毎週『怪盗ウエハースチョコ』『予告状ポストカード』購入',
+    encounters: ['kohinoor','decarabia','lilim','mothman','thunderb','arahabaki','kaiwan','belphegor','mithras','kuvanda','girimehkala'],
+    mementos: ['legion'],
+    recs: ['whiterider','daisoujou','ariadne_p','athena_p','task8','task9'],
+    days: [
+     ['9/1(木)', '9月開始・各商店補充｜リサイクル店『壊れたパソコン』購入｜本屋・秋葉原『パソコン用工具』購入', '運命(千早)未発生なら7②依頼発生｜悪魔(大宅)6→7', '渋谷ディスカウントで『予告状ポストカード』『怪盗ウエハースチョコ』毎週購入'],
+      ['9/2(金)', '授業(チョーク避け・魅力+3)｜隠者(双葉)1→2（要隠者ペルソナ）', 'クロスワード『タイフウ』(知識+2)｜運命(千早)相性占い活用', 'メメントス慈悲奪われし路解放'],
+      ['9/3(土)', '授業『繁栄』(知識+2)｜顧問官(丸喜)5→6（要顧問官ペルソナ）', '特別刑務⑧『秋葉原・メイドカフェ』（テトラジャ等の有用報酬）', '双葉の部屋でデータ解析イベント'],
+      ['9/4(日)', '渋谷地下『魚介青汁』｜秋葉原ゲーセン(人形入手)→渋谷ゲーセンで情報特定｜隠者(双葉)2→3', '刑死者(岩井)5→6（要刑死者ペルソナ・器用さ+3）', 'リクエスト『チート野郎と呼ばれた男』発生(9/4〜6サカイ出現)'],
+      ['9/5(月)', 'メメントス潜入（チート野郎・ステージママ・霊能力者・悪い伯父さん等一掃）', '川上マッサージ→塔(織田)解禁条件準備／又は法王7→8準備', '織田は昼コープのため翌日以降の昼に秋葉原ゲーセンで解禁'],
+      ['9/6(火)', '授業『クロノスタシス』(知識+2)｜死神や女教皇など未完了昼コープ、又は塔(織田)解禁0→1', '星(一二三)7→8（要星ペルソナ・知識+2）', ''],
+      ['9/7(水)', '修学旅行①（自由行動不可）', '自由行動不可', ''],
+      ['9/8(木)', '修学旅行②（自由行動不可）', '自由行動不可', ''],
+      ['9/9(金)', '修学旅行③（ビーチ聞き込み後セーブ推奨）', '自由行動不可', ''],
+      ['9/10(土)', '修学旅行④（自由行動イベント：杏/真/一二三/川上/竜司）', '自由行動不可', '好感度が上がる相手を選択'],
+      ['9/11(日)', '修学旅行⑤（自由行動不可）', '自由行動不可', ''],
+      ['9/12(月)', '修学旅行⑥（帰国・校長事件）', '自由行動不可', ''],
+      ['9/13(火)', 'モルガナ一時離脱｜審判(冴)3→4（自動）', '自由行動不可', ''],
+      ['9/14(水)', '授業『レンタルショップ』(知識+2)｜物語進行', '観葉植物に栄養剤(優しさ+5)｜ルブラン内のみ', ''],
+      ['9/15(木)', 'オクムラパレス強制潜入', '自由行動不可', ''],
+      ['9/16(金)', 'ストーリー進行（昼自由不可）', '自由行動不可', ''],
+      ['9/17(土)', '授業『能あるタカは爪を隠す』(知識+2)｜メメントスでモルガナ合流｜魔術師7→8', '自由行動不可', ''],
+      ['9/18(日)', 'ストーリー進行（昼自由不可）', '『壊れたパソコン』を修理(器用さ+5)→闇ネットたなか解禁', '器用さ5に到達目標'],
+      ['9/19(月)', 'オクムラパレス攻略開始（〜10/10）｜公開処刑解禁｜塔(織田)1→2（要塔ペルソナ）', 'クロスワード『オツキミ』(知識+2)｜星(一二三)8→9（恋人選択可）', '9/19〜24サカイ出現。杏×祐介SHOWTIME解禁可'],
+      ['9/20(火)', '顧問官(丸喜)6→7（要顧問官ペルソナ）', '運命(千早)7→8（要運命ペルソナ）', '春×モナSHOWTIME解禁可。9/20以降丸喜のランク7以降解禁'],
+      ['9/21(水)', '授業『真ん中』(知識+2)｜隠者(双葉)3→4（要隠者ペルソナ）', '悪魔(大宅)7→8（要悪魔ペルソナ・魅力+3）', '就寝後、一二三から休日誘い'],
+      ['9/22(木)', '一二三と休日イベント（スポット御台場解放）', 'TVクイズ『懲役10年』(知識+2)｜刑死者(岩井)6→7（要刑死者ペルソナ）', 'この頃までに全パラメータALL5達成目標'],
+      ['9/23(金)', '顧問官(丸喜)7→8（要顧問官ペルソナ）', '星(一二三)9→MAX', '星MAX到達（ルシファー合体解禁）'],
+      ['9/24(土)', '授業『白20枚→黒12枚』(知識+2)｜オクムラパレス①（オタカラルート確保まで一気に進める）', '川上マッサージ→運命(千早)8→9', 'デカラビアから『水銀』を最低10個集めておくと永久キーピックが楽'],
+      ['9/25(日)', '双葉と休日イベント(レトロゲーム・度胸↑) ※又は本日予告状', '法王(惣治郎)8→9（要法王ペルソナ）', 'ジャズクラブ：充電（コンセントレイト）。TV通販確認'],
+      ['9/26(月)', 'アジトで予告状送付（ルート確保済の場合）', '悪魔(大宅)8→9（要悪魔ペルソナ・魅力+3）', 'オクムラ戦は全体弱点魔法＋サイコボムを人数分準備'],
+      ['9/27(火)', 'オクムラパレス②（ボス撃破）', '川上マッサージ→運命(千早)9→MAX', '運命MAX到達（天運・禁忌占い解禁）。ロボ5戦目は2T撃破必須'],
+      ['9/28(水)', '授業『ファントム→バイブレーション→シンドローム』(知識+2)｜塔(織田)2→3', 'クロスワード『ランキング』(知識+2)｜法王(惣治郎)9→MAX', '法王MAX到達'],
+      ['9/29(木)', '授業『宮内庁』(知識+2)｜顧問官(丸喜)8→9（11/17期限の丸喜をここで9達成・安心）', 'TVクイズ『過去の犯罪を言いふらした』(知識+2)｜悪魔(大宅)9→MAX', '丸喜9完了（11/18自動10で3学期確定）。悪魔MAX到達'],
+      ['9/30(金)', '女教皇(真)9→MAX（又は未MAXの昼コープ）', '正義(明智)6→7（11/17期限・要正義ペルソナ）', '明智はランク8まで上げられるタイミングが限られるので早めに進める']
+    ]
+  },
+  {
+    name: '10月',
+    sub: '学園祭',
+    lv: '目標Lv：52↑ ／ ALL5完了',
+    note: '10/10オクムラ期限｜10/17〜20中間テスト｜10/25〜26学園祭｜10/30ニイジマパレス＆春(女帝)解禁',
+    encounters: ['orlov','unicorn','kikuri','power','ose','kushinada','queenmab','valkyrie','rangda','jatayu','norn','ganesha','skadi'],
+    mementos: [],
+    recs: ['rangda','horus','thanatos_p','task9','task10'],
+    days: [
+     ['10/1(土)', '秋葉原・老舗工具店で『求道者の工具』購入｜塔(織田)3→4（要塔ペルソナ・優しさ+3）', '刑死者(岩井)7→7②(リクエスト『親の顔が見てみたい』発生)', 'バッティング超上級解禁。10月上旬まで渋谷でポストカード等購入'],
+      ['10/2(日)', '渋谷地下青汁(不要なら略)｜TV通販確認｜隠者(双葉)4→5（要隠者ペルソナ）', '双葉の映画誘い『バック・トゥ・ザ・ニンジャ』(知識+7)', '10/2〜8サカイ出現。ジャズクラブ：テトラカーン'],
+      ['10/3(月)', '授業『星』(知識+2)｜強制：芳澤と『？？？・パレス』初潜入', '自由行動不可', '3学期の伏線イベント'],
+      ['10/4(火)', '隠者(双葉)5→6（要隠者ペルソナ）', '正義(明智)7→8（要正義ペルソナ・11/17期限完了）', '明智8完了（以降はストーリー進行で自動MAX）'],
+      ['10/5(水)', '授業サボり読書（未読の本消化）｜塔(織田)4→5（要塔ペルソナ）', '月(三島)7→8（又は千早・一二三未完了分）', ''],
+      ['10/6(木)', '授業『ジョセフ・ギヨタン』(知識+2)｜隠者(双葉)6→7（要隠者ペルソナ）', 'クロスワード『ブラック』(知識+2)｜自由行動（ジャズクラブ等で仲間強化）', ''],
+      ['10/7(金)', '塔(織田)5→6（要塔ペルソナ）', '夜：双葉からダーツ誘い（又はメメントス前準備）', ''],
+      ['10/8(土)', 'メメントス潜入（『親の顔が見てみたい』等10月前半依頼一掃＋Lv上げ）', '川上マッサージ→刑死者(岩井)7②→8', 'オクムラパレスルート確保最終期限（未クリアの場合）'],
+      ['10/9(日)', '双葉休日イベント(中野) ※オクムラ未完なら本日予告状', '刑死者(岩井)8→9（要刑死者ペルソナ）', '四軒茶屋で焼き芋屋出現'],
+      ['10/10(月)', '双葉休日イベント（又は自由）', 'クロスワード『ハロウィン』(知識+2)｜刑死者(岩井)9→MAX', '刑死者MAX到達。オクムラパレス最終期限'],
+      ['10/11(火)', '授業『ブーバ』(知識+2)｜デスティニーランド打ち上げ｜愚者8→9', '自由行動不可', ''],
+      ['10/12(水)', '審判(冴)4→5（自動）', '自由行動不可', ''],
+      ['10/13(木)', 'ストーリー進行（昼自由不可）', '自由行動不可', ''],
+      ['10/14(金)', '真から試験勉強の誘い（又は自由行動）', '自由行動（ジャズクラブやジム・本消化）', '10/14〜16メメントス潜入不可。リクエスト『ゴミ箱に殺し屋は笑う』発生'],
+      ['10/15(土)', '授業(チョーク避け・魅力+3)｜祐介から試験勉強誘い', '杏から試験勉強誘い（又はジャズクラブ）', ''],
+      ['10/16(日)', 'TV通販確認｜昼自由（読書・未完了コープ・映画等）', 'ジャズクラブで仲間強化（マハラクカジャ）', ''],
+      ['10/17(月)', '中間テスト1日目：32面／元々は1色だった／モノクロだった', '自由行動不可', 'テスト期間突入'],
+      ['10/18(火)', '中間テスト2日目：シャルル＝アンリ・サンソン／世襲制だから', '自由行動不可', ''],
+      ['10/19(水)', '中間テスト3日目：強制労働／ヨーロッパ大陸にハチ3匹', '自由行動不可', ''],
+      ['10/20(木)', '中間テスト4日目', '自由行動不可', ''],
+      ['10/21(金)', 'ストーリー進行（昼自由不可）', '自由行動不可', ''],
+      ['10/22(土)', '授業『15』(知識+2)｜隠者(双葉)7→8（要隠者ペルソナ）', '月(三島)8→9（要依頼消化）', ''],
+      ['10/23(日)', 'TV通販確認｜塔(織田)6→7（要塔ペルソナ）', 'ジャズクラブ（マハスクカジャ）又は自由行動', ''],
+      ['10/24(月)', 'テスト結果発表(魅力↑)｜授業『思い込み』(知識+2)｜塔(織田)7→8', '夜：惣治郎からご褒美受取｜自由行動（未完了夜コープ等）', '織田7→8後、リクエスト『アイ・ショット・マイ・マザー』発生'],
+      ['10/25(火)', '強制：学園祭準備①', '自由行動不可', ''],
+      ['10/26(水)', '強制：学園祭＆後夜祭（春/杏/真/川上/竜司＆三島）', '自由行動不可', '後夜祭イベント鑑賞'],
+      ['10/27(木)', '強制：学園祭後イベント', '自由行動不可', ''],
+      ['10/28(金)', '強制：ストーリー進行', '自由行動不可', ''],
+      ['10/29(土)', 'ニイジマパレス強制潜入｜審判(冴)5→6', '自由行動不可', ''],
+      ['10/30(日)', 'ニイジマパレス攻略開始（〜11/19）｜女帝(春)解禁（10/30または11/2屋上）｜ニイジマパレス①', '川上マッサージ→月(三島)9→MAX', 'ニイジマパレスはルート確保に最短2日かかる（1日目はハイレート解放迄）'],
+      ['10/31(月)', 'ニイジマパレス②（認知変更〜オタカラルート確保まで）', 'クロスワード『モギテン』(知識+2)｜川上マッサージ→永久キーピック作成', '予告状は11/18まで待機。水銀・アルミ板20個で永久キーピック作成推奨']
+    ]
+  },
+  {
+    name: '11月',
+    sub: 'ニイジマ',
+    lv: '目標Lv：64↑ ／ 吉田(11/13)・丸喜＆明智(11/17)・11/20分岐',
+    note: '11/18予告状・丸喜10(3学期確定)｜11/19ニイジマパレスクリア｜11/20選択肢注意｜11/22〜登校不可｜11/25シドウパレス開始',
+    encounters: ['emperor_a','hopediamond','crystalskull','narcissus','sarasvati','dakini','barong','garuda','cerberus','titania','parvati','baphomet','kingfrost','forneus','kali','hanuman'],
+    mementos: ['unicorn','kikuri','power','ose','kushinada','queenmab','valkyrie','rangda','jatayu','norn','ganesha','skadi'],
+    recs: ['rangda','horus','trumpeter','thor','thanatos_p','raoul','task9','task10'],
+    days: [
+     ['11/1(火)', '隠者(双葉)8→9（恋人選択可）', '自由行動（未完了コープやジャズクラブ）', '各商店の商品補充'],
+      ['11/2(水)', '朝読書｜授業『江戸時代』(知識+2)｜女帝(春)解禁0→1（又は1→2）', '夜コープ未完了分（又はダーツ・ビリヤード・ジャズ）', '就寝後、三島誘い'],
+      ['11/3(木)', '三島休日イベント（又は隠者(双葉)9→MAX）', '自由行動（ジャズクラブ等で仲間強化）', ''],
+      ['11/4(金)', '授業『剣』(知識+2)｜隠者(双葉)9→MAX（未達なら）', 'クロスワード『ケンショウキン』(知識+2)｜夜自由（未完了コープ補填）', '隠者MAX到達'],
+      ['11/5(土)', '朝読書｜授業サボり読書｜女帝(春)1→2（要女帝ペルソナ）', '自由行動（ジャズクラブ等）', '就寝後、春から休日誘い'],
+      ['11/6(日)', '春休日イベント（浅草・インテリア『熊手』入手）', '自由行動（吉田・明智・千早等未MAXがあればここで完了）', 'ジャズクラブ：マハタルンダ'],
+      ['11/7(月)', '秋葉原ゲーセン(7の付く日・人形入手)｜メメントス潜入（10〜11月依頼一掃：ゴミ箱に殺し屋/母への銃口等）', '川上マッサージ→ジャズクラブ／部屋掃除・読書', '『ゴミ箱に殺し屋は笑う』報酬で剛毅10用「ハイパーカウンタ」カード入手'],
+      ['11/8(火)', '授業『何歳でもいい』(知識+2)｜塔(織田)8→9', '自由行動（双子との特別刑務消化やペルソナ合体育成）', '11/8時点で夜コープほぼ完了見込み'],
+      ['11/9(水)', '女帝(春)2→3（要女帝ペルソナ）', 'クロスワード(出題日)｜自由行動', ''],
+      ['11/10(木)', '朝読書｜授業『目を見つけにくいから』(知識+2)｜塔(織田)9→MAX', 'TVクイズ『テレビの前のあなた』(知識+2)｜自由行動', '塔MAX到達（マダ解放・全銃撃強化）'],
+      ['11/11(金)', '授業サボり読書｜女帝(春)3→4（要女帝ペルソナ）', '特別刑務（未消化分）やジャズクラブ', ''],
+      ['11/12(土)', '授業『声が合成されたものだから』(知識+2)｜女帝(春)4→5（要女帝ペルソナ）', '春からビリヤード誘い', ''],
+      ['11/13(日)', '【吉田(太陽)最終期限】女帝(春)5→6（要女帝ペルソナ）', '春から映画誘い｜ジャズクラブ：マハラクンダ', '11/13〜17サカイ出現'],
+      ['11/14(月)', '朝読書｜授業『標高が高いから』(知識+2)｜女帝(春)6→7（要女帝ペルソナ）', 'クロスワード『バッシング』(知識+2)｜自由行動', ''],
+      ['11/15(火)', '授業『さらし首』(知識+2)｜女帝(春)7→8（要女帝ペルソナ）', '自由行動（ペルソナ整理・シドウ戦準備）', ''],
+      ['11/16(水)', '授業サボり｜女帝(春)8→9（恋人選択可）', '夜：明智からジャズクラブ誘い', 'ニイジマパレス1回目ルート期限'],
+      ['11/17(木)', '【丸喜(9)・明智(8)最終期限】朝読書｜授業『蝸牛線』(知識+2)｜女帝(春)9→MAX', '自由行動（装備・回復アイテム購入）', '女帝MAX到達。10/30ルート確保未済なら本日までに必須'],
+      ['11/18(金)', '丸喜(顧問官)9→10（自動・3学期条件確定）｜アジトで予告状送付', '自由行動不可', '以降12/22迄学園自由行動不可'],
+      ['11/19(土)', 'ニイジマパレス③（ボス撃破）', '自由行動不可', 'ボス戦はルーレット規則を守りながら撃破'],
+      ['11/20(日)', '【最重要分岐】強制捜査・新島冴の尋問｜審判(冴)9→MAX', '自由行動不可', '仲間の名前を売らない／取引に応じない（間違えるとバッドエンド）'],
+      ['11/21(月)', '自室で双葉と会話（真相解説イベント）', '自由行動不可', ''],
+      ['11/22(火)', 'ストーリー進行（昼自由不可）', '自由行動可能（未完了コープやジャズ・ジム等）', '11/22〜12/18は登校不可'],
+      ['11/23(水)', '四軒茶屋路地裏でイベント（昼自由不可）', '自由行動可能', ''],
+      ['11/24(木)', 'シドウパレス強制潜入（情報収集〜作戦会議）', 'TVクイズ『議長が決める』(知識+2)｜自由行動', ''],
+      ['11/25(金)', 'シドウパレス攻略開始（〜12/17）｜シドウパレス①（紹介状5枚集め〜オタカラルート確保まで）', '川上マッサージ→特別刑務⑨『渋谷・地下モール』', '目標Lv64。長丁場なのでSP回復アイテムや勝利の雄叫び(DLC等)を活用'],
+      ['11/26(土)', '※前日にルート確保未完なら本日完了（完了済なら自由行動・未完了コープ補填）', '自由行動（未完了コープ、未消化なら特別刑務）', '特別刑務⑩『ルブラン』も進行度に応じ発生'],
+      ['11/27(日)', 'TV通販確認｜昼自由（未MAXコープ補填／釣り・バッティング・ジム等）', 'サカイ物々交換(石焼き芋→瞬間増強の札)｜ジャズ：マハスクンダ', '全コープが既にMAXに近い状態へ'],
+      ['11/28(月)', '自由行動（未MAXコープ補填／又はメメントスで経験値・お金稼ぎ）', 'クロスワード『カリスマ』(知識+2)｜自由行動', ''],
+      ['11/29(火)', '自由行動（未MAXコープ補填／ジャズクラブ等で仲間強化）', '自由行動（合体警報で最強格ペルソナ＆武器防具作成開始）', ''],
+      ['11/30(水)', '自由行動（未MAXコープ補填／又はシドウパレス未確保なら確保）', '自由行動（シドウ戦準備）', '予告状は12月上旬に出してOK']
+    ]
+  },
+  {
+    name: '12月',
+    sub: 'シドウ・深部',
+    lv: '目標Lv：76↑ ／ シドウパレス（〜12/17）＆クリフォト',
+    note: '12/16ルート確保期限・12/17クリア期限｜12/20〜22期末テスト｜12/22年内自由最終日｜12/24(3学期突入は丸喜10必須)',
+    encounters: ['hopediamond','crystalskull','melchi','moloch','lilith','chernobog','thor','yamata','dominion','throne','mot','mara','abaddon'],
+    mementos: ['atavaka','oberon'],
+    recs: ['trumpeter','thor','raoul','yoshitsune','alice','izanagi_o'],
+    days: [
+     ['12/1(木)', '各商店補充｜バッティング『破天荒コース』解禁｜シドウパレス攻略済なら自由（未完なら確保へ）', '自由行動（未MAXコープ補填、又はジャズ・ジム）', ''],
+      ['12/2(金)', '自由行動（未完了昼コープ・ジム・ダーツ等）', 'クロスワード『インフルエンザ』(知識+2)｜自由行動', ''],
+      ['12/3(土)', 'シドウパレスクリア済ならリクエスト『芸能界のドンと呼ばれた男』発生｜自由行動', '自由行動（特別刑務やジャズクラブ）', ''],
+      ['12/4(日)', '渋谷地下青汁｜TV通販確認｜自由行動', 'ジャズクラブ：ヒートライザ習得（おすすめ：祐介・真・春）', ''],
+      ['12/5(月)', '自由行動（未完了コープやペルソナ育成）', 'ジャズクラブ（歌手来店・能力2倍上昇）', ''],
+      ['12/6(火)', '※未発生なら本日『芸能界のドンと呼ばれた男』発生｜自由行動', '自由行動（特別刑務や読書）', ''],
+      ['12/7(水)', '自由行動（ジム・寺院でSP上限底上げ等）', 'クロスワード『イルミネーション』(知識+2)｜自由行動', ''],
+      ['12/8(木)', '自由行動（未完了コープや装備整備）', 'TVクイズ『殺人未遂』(知識+2)｜自由行動', ''],
+      ['12/9(金)', '自由行動（シドウ戦向けペルソナ作成）', '自由行動', ''],
+      ['12/10(土)', 'リクエスト『色男のバラッド』発生｜自由行動', '自由行動', ''],
+      ['12/11(日)', '渋谷地下青汁｜TV通販｜アジトで予告状送付（ルート確保済の場合）※未消化リクエストあれば先にメメントスも可', 'ジャズクラブ：ランダマイザ習得（優秀な補助スキル）', '12/11〜17サカイ出現'],
+      ['12/12(月)', 'シドウパレス②（ボス撃破）※連戦＋明智戦・獅童3連戦に注意', 'クロスワード『シジリツ』(知識+2)｜川上マッサージ→自由行動', '祝福・呪怨・物理耐性ペルソナやトランペッター推奨'],
+      ['12/13(火)', '自由行動（メメントス：12月リクエスト『芸能界のドン』『色男のバラッド』消化）', 'ジャズクラブ（歌手来店）', ''],
+      ['12/14(水)', '自由行動（芳澤の信念ランク5未満なら12/22までに必ず達成する）', '自由行動（未MAX夜コープの最終回収）', ''],
+      ['12/15(木)', '自由行動（ジャズ・ジム・お寺など）', 'TVクイズ『指名手配犯は、自首できない』(知識+2)｜自由行動', ''],
+      ['12/16(金)', '【シドウパレス・ルート確保最終期限】自由行動', '自由行動', '未確保の場合は本日必須'],
+      ['12/17(土)', '【シドウパレス・攻略最終期限】自由行動', '自由行動', '未クリアの場合は本日必須'],
+      ['12/18(日)', '総選挙イベント（昼自由不可）', '自由行動不可', ''],
+      ['12/19(月)', '登校再開｜ルブランで勉強会イベント(知識↑)', 'クロスワード『クリスマス』(知識+2)｜自由行動', ''],
+      ['12/20(火)', '期末テスト1日目：D／10億以上／獄門／パフォーマンスだった', '自由行動不可', '知識5＋全問正解で学年トップ'],
+      ['12/21(水)', '期末テスト2日目：ハート／傍聴', '自由行動不可', ''],
+      ['12/22(木)', '期末テスト3日目：日本／ドレッドノートの『ド』｜年内最後の昼自由行動', '年内最後の夜自由行動（好成績なら惣治郎から『マスターパンツ』）｜ジャズ歌手来店', '芳澤ランク5未達なら本日昼が最後。ミリタリーショップ新商品追加'],
+      ['12/23(金)', 'ストーリー進行｜夜：魔術師(モルガナ)9→MAX（フツヌシ解禁）', '自由行動不可', '12/24の長期連戦に備えて回復・装備を準備'],
+      ['12/24(土)', 'テスト結果発表｜メメントス最深部〜クリフォトの世界攻略（イゴール取引は断る）', '丸喜10なら3学期突入確定＆恋人クリスマスイベント（専用アイテム入手）', '入口のカロリーヌで無料全回復可。未MAXなら無印エンドへ'],
+      ['12/25(日)', '〜12/31まで強制進行（3学期へ）', '自由行動不可', '']
+    ]
+  },
+  {
+    name: '1月',
+    sub: '3学期',
+    lv: '目標Lv：83〜88 ／ マルキパレス＆仲間第3進化・芳澤MAX',
+    note: '1/9分岐「この現実を認めない」｜1/12芳澤上限解放｜1/13〜仲間第3進化誘い｜1/15 TV通販『社会人応援福袋(瞬間回復)』推奨',
+    encounters: ['orichalcum','bugs_enemy','byakhee','loa','dionysus','macabre','chimera','nebiros','cuchulainn','scathach','alilat','baal','belial','hastur','fafnir'],
+    mementos: [],
+    recs: ['yoshitsune','fafnir','maria','alice','lucifer','izanagi_o'],
+    days: [
+     ['1/1(日)', '初詣イベント', '自由行動不可', ''],
+      ['1/2(月)', '芳澤・明智とマルキパレス強制潜入①', '自由行動不可', ''],
+      ['1/3(火)', '仲間たちの様子を見に行くイベント①', '自由行動不可', '1/3〜8は1日1人ずつ回っていく'],
+      ['1/4(水)', '仲間たちの様子を見に行くイベント②', '自由行動不可', ''],
+      ['1/5(木)', '仲間たちの様子を見に行くイベント③', '自由行動不可', ''],
+      ['1/6(金)', '仲間たちの様子を見に行くイベント④', '自由行動不可', ''],
+      ['1/7(土)', '仲間たちの様子を見に行くイベント⑤', '自由行動不可', ''],
+      ['1/8(日)', '仲間たちの様子を見に行くイベント⑥', '自由行動不可', ''],
+      ['1/9(月)', 'マルキパレス強制潜入②｜【エンディング分岐】', '自由行動不可', '先へ進む場合は『この現実を認めない』を選択'],
+      ['1/10(火)', 'ストーリー進行｜モルガナ第3進化イベント', '自由行動不可', '『ミラクルラッシュ』習得'],
+      ['1/11(水)', '授業『八百万→やおよろず』(魅力+2)｜ラヴェンツァ説明', '自由行動不可', ''],
+      ['1/12(木)', 'マルキパレス強制潜入③｜信念(芳澤)上限5→10解放', '自由行動不可', ''],
+      ['1/13(金)', 'マルキパレス攻略開始（〜2/2）｜杏から誘い(第3進化)｜リクエスト『小さな悲鳴』発生', 'ラヴェンツァと出掛ける（又は自由行動）', '1/13〜14サカイ出現（ちまき→頑強ベルト）。消える魔球コース解禁'],
+      ['1/14(土)', '授業『岩手県』(知識+2)｜竜司から誘い(第3進化)｜リクエスト『ああ妹よ、君を泣く』発生', 'クロスワード『ホウフ』(知識+2)｜自由行動', ''],
+      ['1/15(日)', 'TV通販『社会人応援福袋(44800円)』購入推奨｜双葉から誘い(第3進化)', 'ジャズクラブ：アリ・ダンス習得', '『七転び八起きネクタイ』は瞬間回復効果で超有用'],
+      ['1/16(月)', '祐介から誘い(第3進化)', '自由行動（ジム・ジャズ・ダーツ・ゲーム等）', ''],
+      ['1/17(火)', '真から誘い(第3進化)', '自由行動（秋葉原で人形入手や釣り等）', ''],
+      ['1/18(水)', '授業『準備が整う』(知識+2)｜春から誘い(第3進化)', 'ジャズクラブ（歌手来店）', '仲間第3進化は本命の日以外でも活動可能日なら可'],
+      ['1/19(木)', '通学読書｜信念(芳澤)5→6（要信念ペルソナ）', 'クロスワード『ディオニュソス』(知識+2)｜自由行動', ''],
+      ['1/20(金)', '授業サボり｜芳澤SHOWTIME解禁｜マルキパレス①（認知の壁到達まで）', '川上マッサージ→自由行動', '壁到達でメメントスへ行く必要あり。依頼『偶像と一角獣』『フェイクマン・ショー』発生'],
+      ['1/21(土)', '授業『蛇』(知識+2)｜信念(芳澤)6→7（要信念ペルソナ）', '自由行動（未MAXコープやダーツ・ビリヤード）', ''],
+      ['1/22(日)', 'TV通販確認｜メメントス潜入（1月依頼一掃＋パレスの壁調査）', 'サカイ交換(スーパーノヴァーガー→親父の霊薬)｜ジャズ：武道の心得', '『武道の心得』は物理キャラに非常に強力'],
+      ['1/23(月)', '信念(芳澤)7→8（要信念ペルソナ）', 'クロスワード『ラケシス』(知識+2)｜自由行動', ''],
+      ['1/24(火)', '授業『私の携帯→使い果たす→バッテリー』(知識+2)｜マルキパレス②（壁解除〜オタカラルート確保まで）', '川上マッサージ→自由行動', 'ルート確保後、1月追加依頼が発生している場合は後日のメメントスで回収'],
+      ['1/25(水)', '信念(芳澤)8→9（恋人選択可）', '自由行動（未消化の特別刑務やジャズクラブ）', ''],
+      ['1/26(木)', '信念(芳澤)9→MAX（マリア合体解禁）', 'ジャズクラブ（歌手来店）', 'これで全コープMAX完了見込み'],
+      ['1/27(金)', '授業『友人の友人の友人まで』(知識+2)｜※パレス未完なら本日ルート確保', 'クロスワード『ヤマタノオロチ』(知識+2)｜自由行動', ''],
+      ['1/28(土)', '自由行動（未消化コープ・第3進化漏れ回収・ジム等）', '自由行動', ''],
+      ['1/29(日)', 'TV通販確認｜自由行動（ゲーム全制覇・本全読破など）', 'ジャズクラブ：魔術の素養習得', '『魔術の素養』は魔法キャラや回復役に有用'],
+      ['1/30(月)', 'メメントス潜入（残り依頼一掃・最深部ジョゼ戦・刈り取るもの撃破・最終ペルソナ作成）', '川上マッサージ→自由行動', '全リクエスト達成＋Lv上げ＋2周目用ペルソナ作成の仕上げに最適'],
+      ['1/31(火)', '自由行動（秋葉原の看板調査でマイパレス曲入手／ジム・お寺・チャレンジバトル）', '自由行動', '']
+    ]
+  },
+  {
+    name: '2月',
+    sub: '決戦',
+    lv: '目標Lv：88 ／ 2/2最終分岐・芳澤第3進化・2/3マルキ決戦',
+    note: '2/2昼が全自由行動の最終日（芳澤第3進化はこの日限定）｜2/2夜の明智会話で分岐｜2/14バレンタイン・2/15修羅場',
+    encounters: ['orichalcum','bugs_enemy','byakhee','loa','dionysus','macabre','chimera','nebiros','cuchulainn','scathach','alilat','baal','belial','hastur','fafnir'],
+    mementos: [],
+    recs: ['yoshitsune','fafnir','maria','lucifer','izanagi_o','satanael'],
+    days: [
+     ['2/1(水)', '最後の準備日（最強武器防具作成・ペルソナ全書埋め・アイテム補充）', '自由行動（最後の夜自由行動・ジムやジャズ等）', '2/2夜には出歩けないため夜のやり残しは本日まで'],
+      ['2/2(木)', '【最終自由日】芳澤から誘い（第3進化・本日限定）｜予告状送付※未完なら本日迄にクリア準備', '【最重要分岐】明智と会話（丸喜と戦う選択肢で明智第3進化）', '2周目引継不可の換金品売却やセーブ推奨'],
+      ['2/3(金)', '【決戦】マルキパレス攻略・ラスボス連戦', '真エンディングルート確定', '状態異常・全体回復・属性耐性を揃えて挑む'],
+      ['2/4(土)', '各地で後日談イベント（2/5〜2/12は自動スキップ）', '自由行動不可', ''],
+      ['2/13(月)', '新島冴・惣治郎・仲間とイベント｜バレンタインの誘いに返事', '自由行動不可', '複数股時は誰と過ごすか1人選択'],
+      ['2/14(火)', 'バレンタインイベント（選択した相手と過ごす／不在時は竜司）', '自由行動不可', ''],
+      ['2/15(水)', '修羅場イベント（2股以上時）＋義理チョコ受取', '2/16〜3/1は自動スキップ', '']
+    ]
+  },
+  {
+    name: '3月',
+    sub: '真ED',
+    lv: 'エンディング（3/19お別れ挨拶回り・3/20真エンディング）',
+    note: '3/14ホワイトデー｜3/19はコープMAXの全キャラに話しかけて2周目引継アイテムを必ず回収してからルブランへ戻る',
+    encounters: [],
+    mementos: [],
+    recs: ['yoshitsune','maria','alice','lucifer','satanael','izanagi_o'],
+    days: [
+     ['3/2(木)', '仲間たちとSNSイベント', '自由行動不可', ''],
+      ['3/3(金)', '仲間たちとイベント（3/4〜3/12は自動スキップ）', '自由行動不可', ''],
+      ['3/13(月)', '惣治郎とイベント', '自由行動不可', ''],
+      ['3/14(火)', 'ホワイトデーイベント（3/15〜3/18は自動スキップ）', '自由行動不可', '前月誘いに応じた恋人等と過ごす'],
+      ['3/19(日)', '【お別れ挨拶回り】コープMAXの全キャラを訪ねて引継アイテム回収', '全回収後にルブランへ戻る', '回収忘れがないか全体マップで全エリア確認'],
+      ['3/20(月)', '真エンディング・クリアデータ保存', '2周目へ', 'お疲れさま']
+    ]
+  }
+];
+
+// 全書データを構築（SHADOWS ＋ EXTRA_COMPENDIUM）
+const ALL_COMPENDIUM = (function() {
+  const list = [];
+  Object.keys(SHADOWS).forEach(function(k) {
+    const s = SHADOWS[k];
+    if (s.pers === '不可') return; // バグス(敵)は合体側のバグスに統一
+    list.push({
+      arc: s.arc,
+      lv: s.lv,
+      name: s.name,
+      kind: s.pers === '宝魔' ? '宝魔' : '交渉/出現',
+      info: '弱点:' + s.weak + ' / 耐性:' + s.res + ' / 場所:' + s.area + (s.pers !== '宝魔' ? '（性格:' + s.pers + '）' : '')
+    });
+  });
+  EXTRA_COMPENDIUM.forEach(function(e) {
+    list.push({ arc: e[0], lv: e[1], name: e[2], kind: e[3], info: e[4] });
+  });
+  list.sort(function(a, b) {
+    const ai = ARCANAS.indexOf(a.arc);
+    const bi = ARCANAS.indexOf(b.arc);
+    if (ai !== bi) return ai - bi;
+    return a.lv - b.lv;
+  });
+  return list;
+})();
+
+let currentMonthIdx = null;
+let currentDayIdx = null;
+let activeSubTab = 'nego';
+let selectedArcana = 'すべて';
+
+const headerMonthEl = document.getElementById('headerMonth');
+const navButtonsEl = document.getElementById('navButtons');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnTitle = document.getElementById('btnTitle');
+const mainPane = document.getElementById('mainPane');
+
+function getDayType(row) {
+  const joined = row[1] + ' ' + row[2] + ' ' + row[3];
+  if (joined.indexOf('パレス') !== -1 || joined.indexOf('予告状') !== -1 || joined.indexOf('分岐') !== -1 || joined.indexOf('決戦') !== -1) return 'type-palace';
+  if (joined.indexOf('テスト') !== -1 || joined.indexOf('自由行動不可') !== -1 || joined.indexOf('強制') !== -1 || joined.indexOf('修学旅行') !== -1 || joined.indexOf('エンディング') !== -1) return 'type-event';
+  if (joined.indexOf('解禁') !== -1 || joined.indexOf('MAX') !== -1 || joined.indexOf('第3進化') !== -1 || joined.indexOf('期限') !== -1 || joined.indexOf('挨拶') !== -1) return 'type-coop';
+  return '';
+}
+
+function getPersClass(pers) {
+  if (pers === '陽気') return 'p-yoki';
+  if (pers === '弱気') return 'p-yowa';
+  if (pers === '短気') return 'p-tanki';
+  if (pers === '陰気') return 'p-inki';
+  return 'p-none';
+}
+
+function updateNavButtons() {
+  if (currentMonthIdx === null) return;
+  const isFirstDay = (currentMonthIdx === 0 && (currentDayIdx === 0 || currentDayIdx === null));
+  const lastM = MONTHS.length - 1;
+  const lastD = MONTHS[lastM].days.length - 1;
+  const isLastDay = (currentMonthIdx === lastM && currentDayIdx === lastD);
+  btnPrev.disabled = isFirstDay;
+  btnNext.disabled = isLastDay;
+}
+
+function openDayAt(dayIdx, scrollIntoView) {
+  const cards = mainPane.querySelectorAll('.day-card');
+  cards.forEach(function(c, i) {
+    if (i === dayIdx) {
+      c.classList.add('open');
+      if (scrollIntoView) {
+        c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } else {
+      c.classList.remove('open');
+    }
+  });
+  currentDayIdx = dayIdx;
+  updateNavButtons();
+}
+
+function renderTitle() {
+  currentMonthIdx = null;
+  currentDayIdx = null;
+  headerMonthEl.style.display = 'none';
+  navButtonsEl.classList.add('hidden');
+  mainPane.innerHTML = '';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'title-screen';
+  const grid = document.createElement('div');
+  grid.className = 'month-grid';
+
+  MONTHS.forEach(function(m, idx) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'month-card-btn';
+    const num = document.createElement('div');
+    num.className = 'm-num';
+    num.textContent = m.name;
+    const sub = document.createElement('div');
+    sub.className = 'm-sub';
+    sub.textContent = m.sub;
+    btn.appendChild(num);
+    btn.appendChild(sub);
+    btn.addEventListener('click', function() {
+      renderMonth(idx, null);
+    });
+    grid.appendChild(btn);
+  });
+
+  wrap.appendChild(grid);
+  mainPane.appendChild(wrap);
+  mainPane.scrollTop = 0;
+}
+
+function renderShadowCard(sid) {
+  const s = SHADOWS[sid];
+  if (!s) return null;
+  const item = document.createElement('div');
+  item.className = 'persona-item';
+
+  const head = document.createElement('div');
+  head.className = 'persona-item-head';
+
+  const nm = document.createElement('div');
+  nm.className = 'persona-name';
+  nm.textContent = s.name + '（' + s.arc + '）';
+
+  const rightWrap = document.createElement('div');
+  rightWrap.style.display = 'flex';
+  rightWrap.style.gap = '4px';
+
+  const lvPill = document.createElement('span');
+  lvPill.className = 'lv-pill';
+  lvPill.textContent = '交渉Lv ' + s.lv;
+
+  const pTag = document.createElement('span');
+  pTag.className = 'pers-tag ' + getPersClass(s.pers);
+  pTag.textContent = s.pers;
+
+  rightWrap.appendChild(lvPill);
+  rightWrap.appendChild(pTag);
+  head.appendChild(nm);
+  head.appendChild(rightWrap);
+
+  const det = document.createElement('div');
+  det.className = 'persona-detail';
+  det.innerHTML = '';
+
+  const s1 = document.createElement('strong');
+  s1.textContent = '弱点：';
+  const t1 = document.createTextNode(s.weak + ' ／ 耐性：' + s.res);
+  const br1 = document.createElement('br');
+  const s2 = document.createElement('strong');
+  s2.textContent = '答え方：';
+  const t2 = document.createTextNode(PERS_HINT[s.pers] || s.pers);
+  const br2 = document.createElement('br');
+  const s3 = document.createElement('strong');
+  s3.textContent = '敵名/場所：';
+  const t3 = document.createTextNode(s.sh + '（' + s.area + '）');
+
+  det.appendChild(s1); det.appendChild(t1); det.appendChild(br1);
+  det.appendChild(s2); det.appendChild(t2); det.appendChild(br2);
+  det.appendChild(s3); det.appendChild(t3);
+
+  item.appendChild(head);
+  item.appendChild(det);
+  return item;
+}
+
+function renderPanelContent(pBody, m) {
+  pBody.innerHTML = '';
+
+  if (activeSubTab === 'nego') {
+    const rule = document.createElement('div');
+    rule.className = 'nego-rule-box';
+    rule.innerHTML = '<strong>【会話交渉の基本ルール】</strong><br>主人公Lv ≧ 交渉Lv で仲間可（太陽MAX『カリスマ演説術』で格上も可）。2問目を喜ばせるとペルソナ化<div class="nego-grid"><div><span class="pers-tag p-yoki">陽気</span> → ウケ狙い◎</div><div><span class="pers-tag p-yowa">弱気</span> → 優しい◎</div><div><span class="pers-tag p-tanki">短気</span> → 真面目◎</div><div><span class="pers-tag p-inki">陰気</span> → 曖昧◎</div></div>';
+    pBody.appendChild(rule);
+
+    if (m.encounters.length === 0 && m.mementos.length === 0) {
+      const emp = document.createElement('div');
+      emp.className = 'persona-detail';
+      emp.textContent = '3月は新規パレス攻略がありません。「全書図鑑」タブから取りこぼしを確認できます。';
+      pBody.appendChild(emp);
+      return;
+    }
+
+    if (m.encounters.length > 0) {
+      const lbl = document.createElement('div');
+      lbl.className = 'sec-label';
+      lbl.textContent = 'この月のパレス出現シャドウ（全' + m.encounters.length + '種）';
+      pBody.appendChild(lbl);
+      m.encounters.forEach(function(sid) {
+        const card = renderShadowCard(sid);
+        if (card) pBody.appendChild(card);
+      });
+    }
+    if (m.mementos.length > 0) {
+      const lbl2 = document.createElement('div');
+      lbl2.className = 'sec-label';
+      lbl2.textContent = 'この時期解放メメントス出現（' + m.mementos.length + '種）';
+      pBody.appendChild(lbl2);
+      m.mementos.forEach(function(sid) {
+        const card = renderShadowCard(sid);
+        if (card) pBody.appendChild(card);
+      });
+    }
+  } else if (activeSubTab === 'rec') {
+    const lbl = document.createElement('div');
+    lbl.className = 'sec-label';
+    lbl.textContent = m.name + ' おすすめペルソナ・合体・剛毅課題（PS5版）';
+    pBody.appendChild(lbl);
+
+    m.recs.forEach(function(pid) {
+      const p = RECS[pid];
+      if (!p) return;
+      const item = document.createElement('div');
+      item.className = 'persona-item';
+
+      const head = document.createElement('div');
+      head.className = 'persona-item-head';
+      const pn = document.createElement('div');
+      pn.className = 'persona-name';
+      pn.textContent = p.name + '（' + p.meta + '）';
+      const badge = document.createElement('span');
+      badge.className = 'persona-badge' + (p.tag === 'DLC' ? ' dlc' : (p.tag === '課題' ? ' task' : ''));
+      badge.textContent = p.tag;
+      head.appendChild(pn); head.appendChild(badge);
+
+      const det = document.createElement('div');
+      det.className = 'persona-detail';
+      const b1 = document.createElement('strong'); b1.textContent = '素材/入手：';
+      const t1 = document.createTextNode(p.recipe);
+      const br = document.createElement('br');
+      const b2 = document.createElement('strong'); b2.textContent = '役割：';
+      const t2 = document.createTextNode(p.role);
+      det.appendChild(b1); det.appendChild(t1); det.appendChild(br); det.appendChild(b2); det.appendChild(t2);
+
+      item.appendChild(head); item.appendChild(det);
+      pBody.appendChild(item);
+    });
+  } else {
+    // 全書図鑑タブ
+    const ctrl = document.createElement('div');
+    ctrl.className = 'comp-controls';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'comp-search';
+    input.placeholder = '名前・弱点・入手方法・場所を検索（例：ヨシツネ、氷、剛毅）';
+
+    const pills = document.createElement('div');
+    pills.className = 'arcana-pills';
+
+    const countEl = document.createElement('div');
+    countEl.className = 'comp-count';
+    const listWrap = document.createElement('div');
+
+    function drawCompList() {
+      const q = input.value.trim().toLowerCase();
+      const filtered = ALL_COMPENDIUM.filter(function(c) {
+        if (selectedArcana !== 'すべて' && c.arc !== selectedArcana) return false;
+        if (!q) return true;
+        const text = (c.name + ' ' + c.arc + ' ' + c.kind + ' ' + c.info + ' lv' + c.lv).toLowerCase();
+        return text.indexOf(q) !== -1;
+      });
+      countEl.textContent = '表示中：' + filtered.length + '件（全' + ALL_COMPENDIUM.length + '体収録）';
+      listWrap.innerHTML = '';
+      filtered.forEach(function(c) {
+        const item = document.createElement('div');
+        item.className = 'persona-item';
+        const head = document.createElement('div');
+        head.className = 'persona-item-head';
+        const pn = document.createElement('div');
+        pn.className = 'persona-name';
+        pn.textContent = c.name + '（' + c.arc + ' / Lv' + c.lv + '）';
+        const bdg = document.createElement('span');
+        bdg.className = 'persona-badge' + (c.kind === 'DLC' ? ' dlc' : (c.kind.indexOf('MAX') !== -1 || c.kind === '宝魔' ? ' task' : ''));
+        bdg.textContent = c.kind;
+        head.appendChild(pn); head.appendChild(bdg);
+        const det = document.createElement('div');
+        det.className = 'persona-detail';
+        det.textContent = c.info;
+        item.appendChild(head); item.appendChild(det);
+        listWrap.appendChild(item);
+      });
+    }
+
+    ARCANAS.forEach(function(arc) {
+      const ab = document.createElement('button');
+      ab.type = 'button';
+      ab.className = 'arc-btn' + (selectedArcana === arc ? ' active' : '');
+      ab.textContent = arc;
+      ab.addEventListener('click', function() {
+        selectedArcana = arc;
+        pills.querySelectorAll('.arc-btn').forEach(function(el) {
+          el.classList.toggle('active', el.textContent === arc);
+        });
+        drawCompList();
+      });
+      pills.appendChild(ab);
+    });
+
+    input.addEventListener('input', drawCompList);
+
+    ctrl.appendChild(input);
+    ctrl.appendChild(pills);
+    pBody.appendChild(ctrl);
+    pBody.appendChild(countEl);
+    pBody.appendChild(listWrap);
+    drawCompList();
+  }
+}
+
+function renderMonth(idx, initialDayIdx) {
+  currentMonthIdx = idx;
+  currentDayIdx = (initialDayIdx !== undefined) ? initialDayIdx : null;
+  const m = MONTHS[idx];
+
+  headerMonthEl.textContent = m.name;
+  headerMonthEl.style.display = 'inline-block';
+  navButtonsEl.classList.remove('hidden');
+
+  mainPane.innerHTML = '';
+
+  const headerCard = document.createElement('div');
+  headerCard.className = 'month-header-card';
+
+  const topRow = document.createElement('div');
+  topRow.className = 'month-header-top';
+
+  const headingWrap = document.createElement('div');
+  headingWrap.className = 'month-heading-wrap';
+
+  const h = document.createElement('div');
+  h.className = 'month-heading';
+  h.textContent = m.name;
+
+  const lv = document.createElement('div');
+  lv.className = 'month-lv';
+  lv.textContent = m.lv;
+
+  headingWrap.appendChild(h);
+  headingWrap.appendChild(lv);
+
+  const pBtn = document.createElement('button');
+  pBtn.type = 'button';
+  pBtn.className = 'persona-toggle-btn';
+  pBtn.textContent = 'ペルソナ・交渉 ▾';
+
+  topRow.appendChild(headingWrap);
+  topRow.appendChild(pBtn);
+
+  const meta = document.createElement('div');
+  meta.className = 'month-meta';
+  meta.textContent = m.note;
+
+  headerCard.appendChild(topRow);
+  headerCard.appendChild(meta);
+  mainPane.appendChild(headerCard);
+
+  // ペルソナ・交渉パネル
+  const pPanel = document.createElement('div');
+  pPanel.className = 'persona-panel';
+
+  const subTabs = document.createElement('div');
+  subTabs.className = 'sub-tabs';
+  const pBody = document.createElement('div');
+
+  const tabDefs = [
+    { id: 'nego', label: '交渉(出現全種)' },
+    { id: 'rec', label: 'おすすめ・剛毅' },
+    { id: 'comp', label: '全書図鑑' }
+  ];
+
+  tabDefs.forEach(function(td) {
+    const tb = document.createElement('button');
+    tb.type = 'button';
+    tb.className = 'sub-tab-btn' + (activeSubTab === td.id ? ' active' : '');
+    tb.textContent = td.label;
+    tb.addEventListener('click', function() {
+      activeSubTab = td.id;
+      subTabs.querySelectorAll('.sub-tab-btn').forEach(function(el, i) {
+        el.classList.toggle('active', tabDefs[i].id === activeSubTab);
+      });
+      renderPanelContent(pBody, m);
+    });
+    subTabs.appendChild(tb);
+  });
+
+  pPanel.appendChild(subTabs);
+  pPanel.appendChild(pBody);
+  mainPane.appendChild(pPanel);
+
+  let panelRendered = false;
+  pBtn.addEventListener('click', function() {
+    const isOpen = pPanel.classList.toggle('open');
+    pBtn.classList.toggle('open', isOpen);
+    pBtn.textContent = isOpen ? 'ペルソナ・交渉 ▴' : 'ペルソナ・交渉 ▾';
+    if (isOpen && !panelRendered) {
+      renderPanelContent(pBody, m);
+      panelRendered = true;
+    }
+  });
+
+  // 日付リスト（排他折りたたみ）
+  const dayList = document.createElement('div');
+  dayList.className = 'day-list';
+
+  m.days.forEach(function(row, dIdx) {
+    const card = document.createElement('div');
+    card.className = 'day-card ' + getDayType(row);
+
+    const summary = document.createElement('button');
+    summary.type = 'button';
+    summary.className = 'day-summary';
+
+    const dateSpan = document.createElement('span');
+    dateSpan.textContent = row[0];
+    const arrowSpan = document.createElement('span');
+    arrowSpan.className = 'day-arrow';
+    arrowSpan.textContent = '▾';
+    summary.appendChild(dateSpan);
+    summary.appendChild(arrowSpan);
+
+    const body = document.createElement('div');
+    body.className = 'day-body';
+
+    const fields = [
+      { label: '日付', cls: 'date', val: row[0] },
+      { label: '日中', cls: '', val: row[1] },
+      { label: '夜', cls: 'night', val: row[2] },
+      { label: '備考', cls: 'note', val: row[3] || '—' }
+    ];
+
+    fields.forEach(function(f) {
+      const fb = document.createElement('div');
+      fb.className = 'field-block';
+      const fl = document.createElement('div');
+      fl.className = 'field-label ' + f.cls;
+      fl.textContent = f.label;
+      const ft = document.createElement('div');
+      ft.className = 'field-text';
+      ft.textContent = f.val;
+      fb.appendChild(fl);
+      fb.appendChild(ft);
+      body.appendChild(fb);
+    });
+
+    summary.addEventListener('click', function() {
+      const wasOpen = card.classList.contains('open');
+      dayList.querySelectorAll('.day-card.open').forEach(function(el) {
+        el.classList.remove('open');
+      });
+      if (!wasOpen) {
+        card.classList.add('open');
+        currentDayIdx = dIdx;
+      } else {
+        currentDayIdx = null;
+      }
+      updateNavButtons();
+    });
+
+    card.appendChild(summary);
+    card.appendChild(body);
+    dayList.appendChild(card);
+  });
+
+  mainPane.appendChild(dayList);
+
+  if (currentDayIdx !== null) {
+    openDayAt(currentDayIdx, true);
+  } else {
+    mainPane.scrollTop = 0;
+    updateNavButtons();
+  }
+}
+
+btnNext.addEventListener('click', function() {
+  if (currentMonthIdx === null) return;
+  const daysLen = MONTHS[currentMonthIdx].days.length;
+  if (currentDayIdx === null) {
+    openDayAt(0, true);
+  } else if (currentDayIdx < daysLen - 1) {
+    openDayAt(currentDayIdx + 1, true);
+  } else if (currentMonthIdx < MONTHS.length - 1) {
+    renderMonth(currentMonthIdx + 1, 0);
+  }
+});
+
+btnPrev.addEventListener('click', function() {
+  if (currentMonthIdx === null) return;
+  if (currentDayIdx === null) {
+    if (currentMonthIdx > 0) {
+      const prevM = currentMonthIdx - 1;
+      renderMonth(prevM, MONTHS[prevM].days.length - 1);
+    } else {
+      openDayAt(0, true);
+    }
+  } else if (currentDayIdx > 0) {
+    openDayAt(currentDayIdx - 1, true);
+  } else if (currentMonthIdx > 0) {
+    const prevM = currentMonthIdx - 1;
+    renderMonth(prevM, MONTHS[prevM].days.length - 1);
+  }
+});
+
+btnTitle.addEventListener('click', function() {
+  renderTitle();
+});
+
+renderTitle();
+</script>
+</body>
+</html>
