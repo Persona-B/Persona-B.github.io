@@ -6,7 +6,6 @@
   <title>地獄楽 パラダイスバトル 争覇戦管理</title>
   <link rel="icon" href="./avatar.jpeg" />
   <link rel="apple-touch-icon" href="./avatar.jpeg" />
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --gold: #d4af37;
@@ -142,10 +141,11 @@
     }
 
     .top-header-bar {
+      flex: 0 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       padding: 6px 10px;
       background: var(--panel-bg);
       border: 1px solid var(--border-gold);
@@ -155,19 +155,20 @@
     .match-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      flex: 1;
+      gap: 6px;
+      flex: 1 1 auto;
       justify-content: space-between;
+      min-height: 0;
     }
 
     .match-card {
       background: var(--panel-bg);
       border: 1px solid var(--border-gold);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .match-card-top {
@@ -179,7 +180,7 @@
     .match-stage {
       font-weight: bold;
       color: var(--gold);
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .match-date {
@@ -195,7 +196,7 @@
     }
 
     .vs-alliance {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: bold;
       color: #fff;
       background: rgba(255,255,255,0.07);
@@ -214,10 +215,22 @@
       color: var(--gold-light);
       padding: 5px 12px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: bold;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .copyright-line {
+      flex: 0 0 auto;
+      margin-top: 5px;
+      text-align: center;
+      font-size: clamp(7px, 1.85vw, 10px);
+      color: rgba(255, 255, 255, 0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.02em;
     }
 
     .match-view-header {
@@ -423,7 +436,7 @@
       display: block;
     }
 
-    select, input[type="text"], input[type="password"], textarea {
+    select, input[type="text"], textarea {
       width: 100%;
       background: #111511;
       border: 1px solid #555;
@@ -435,7 +448,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 95px;
+      min-height: 115px;
       line-height: 1.35;
     }
 
@@ -617,6 +630,7 @@
         <span style="font-size:11px; color:#aaa;" id="topMemberCountLabel">名簿: 20名</span>
       </div>
       <div class="match-list" id="matchListContainer"></div>
+      <div class="copyright-line">非公式個人ツール｜©賀来ゆうじ／集英社・ツインエンジン・MAPPA / © GOOD SMILE COMPANY</div>
     </section>
 
     <section id="view-match" class="view-section">
@@ -678,7 +692,7 @@
         </div>
       </div>
 
-      <div class="card-box" style="margin-bottom:8px;">
+      <div class="card-box">
         <div class="card-title">💾 データ保存・バックアップ・CSV出力</div>
         <div class="backup-grid">
           <button class="action-btn secondary" onclick="downloadFullBackupJson()">📁 全データJSON保存</button>
@@ -688,12 +702,6 @@
         </div>
         <input type="file" id="restoreJsonInput" accept=".json" style="display:none;" onchange="restoreFullBackupJson(event)" />
         <button class="action-btn" style="margin-top:4px;" onclick="exportCurrentMatchCsv()">📊 スプシ転記用 CSVダウンロード</button>
-      </div>
-
-      <div class="card-box">
-        <div class="card-title">🤖 高精度AI解析オプション（任意）</div>
-        <label class="small-lbl">未入力時はAPI不要のブラウザOCRで動作します。Gemini APIキーを入れるとAI画像認識に切り替わります。</label>
-        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy...（空欄でも利用可能）" onchange="saveGeminiKey(this.value)" />
       </div>
     </section>
   </main>
@@ -793,7 +801,7 @@
 
 <script>
   const STORAGE_KEY = 'parabato_souhasen_v1';
-  const API_KEY_STORAGE = 'parabato_gemini_key';
+  const GAS_RELAY_URL = 'https://script.google.com/macros/s/AKfycbxzpCXGoMMkbqCs8kbveGB19tB2SxAc7LuBw9pplOiGzMSxMFCzuBTEQGJLfYXEQge7/exec';
 
   const DEFAULT_MEMBERS = [
     "画眉丸", "佐切", "弔兵衛", "桐馬", "杠",
@@ -815,7 +823,6 @@
   let activeMatchId = 1;
   let pendingParsedLogs = [];
   let editingTarget = null;
-  let sharedOcrWorker = null;
 
   function createDefaultMatches(ym) {
     const stages = ["選抜戦1戦目", "選抜戦2戦目", "選抜戦3戦目", "本戦1戦目", "本戦2戦目", "本戦3戦目"];
@@ -837,8 +844,6 @@
 
   window.addEventListener('DOMContentLoaded', async () => {
     initTournamentSelect();
-    const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
-    document.getElementById('geminiApiKeyInput').value = savedKey;
 
     const localSaved = localStorage.getItem(STORAGE_KEY);
     if (localSaved) {
@@ -1161,224 +1166,110 @@
     showToast(`名簿（${lines.length}名）を保存しました`);
   }
 
-  function saveGeminiKey(val) {
-    localStorage.setItem(API_KEY_STORAGE, val.trim());
-    showToast(val.trim() ? 'Gemini APIキーを保存しました' : 'ブラウザOCRモードに設定しました');
-  }
+  // ===== GAS中継 Gemini AI 解析共通処理 =====
 
-  // ===== OCRワーカー & 画像切り抜き・前処理ユーティリティ =====
+  async function compressImageToBase64(file, maxEdge = 1600, quality = 0.86) {
+    const img = await loadImageFromFile(file);
+    const w = img.width || 1;
+    const h = img.height || 1;
+    const scale = Math.min(1, maxEdge / Math.max(w, h));
+    const dw = Math.max(1, Math.round(w * scale));
+    const dh = Math.max(1, Math.round(h * scale));
 
-  async function getOcrWorker(psm = '6') {
-    if (!sharedOcrWorker) {
-      sharedOcrWorker = await Tesseract.createWorker('jpn+eng');
-    }
-    await sharedOcrWorker.setParameters({
-      tessedit_pageseg_mode: psm
-    });
-    return sharedOcrWorker;
-  }
-
-  async function recognizeCanvas(canvas, psm = '6') {
-    const worker = await getOcrWorker(psm);
-    const ret = await worker.recognize(canvas);
-    return (ret.data.text || '').trim();
-  }
-
-  // 画像中央・高さH基準の矩形をクロップ＆前処理してCanvasを返す
-  function cropCenteredRect(img, dxStartH, yTopRatio, dxWidthH, hRatio, options = {}) {
-    const W = img.width;
-    const H = img.height;
-    const cx = W / 2;
-
-    const sx = Math.max(0, Math.floor(cx + dxStartH * H));
-    const sy = Math.max(0, Math.floor(yTopRatio * H));
-    const sw = Math.min(W - sx, Math.max(1, Math.floor(dxWidthH * H)));
-    const sh = Math.min(H - sy, Math.max(1, Math.floor(hRatio * H)));
-
-    const scale = options.scale || 2.5;
-    const pad = options.pad || 8;
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.floor(sw * scale + pad * 2));
-    canvas.height = Math.max(1, Math.floor(sh * scale + pad * 2));
+    canvas.width = dw;
+    canvas.height = dh;
     const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, sx, sy, sw, sh, pad, pad, Math.floor(sw * scale), Math.floor(sh * scale));
+    ctx.drawImage(img, 0, 0, dw, dh);
 
-    if (options.preprocess !== 'none') {
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const d = imgData.data;
-      const invert = Boolean(options.invert);
-      for (let i = 0; i < d.length; i += 4) {
-        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        let v;
-        if (invert) {
-          // 暗背景・白文字を白背景・黒文字に変換
-          v = 255 - Math.min(255, Math.max(0, (lum - 105) * 2.4));
-        } else {
-          // 白背景・黒文字を強調
-          v = Math.min(255, Math.max(0, (lum - 75) * 1.9));
-        }
-        d[i] = d[i + 1] = d[i + 2] = v;
-        d[i + 3] = 255;
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-    return canvas;
+    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+    canvas.width = 0;
+    canvas.height = 0;
+    return dataUrl.split(',')[1];
   }
 
-  function getRectBrightness(img, dxStartH, yTopRatio, dxWidthH, hRatio) {
-    const W = img.width;
-    const H = img.height;
-    const cx = W / 2;
-    const sx = Math.max(0, Math.floor(cx + dxStartH * H));
-    const sy = Math.max(0, Math.floor(yTopRatio * H));
-    const sw = Math.min(W - sx, Math.max(1, Math.floor(dxWidthH * H)));
-    const sh = Math.min(H - sy, Math.max(1, Math.floor(hRatio * H)));
+  async function callGasRelay(mode, file, members = []) {
+    const base64 = await compressImageToBase64(file, 1600, 0.86);
+    const res = await fetch(GAS_RELAY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        mode,
+        mimeType: 'image/jpeg',
+        base64,
+        members
+      })
+    });
 
-    const c = document.createElement('canvas');
-    c.width = sw;
-    c.height = sh;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-    const data = ctx.getImageData(0, 0, sw, sh).data;
-    let sum = 0;
-    const count = sw * sh;
-    for (let i = 0; i < data.length; i += 4) {
-      sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    if (!res.ok) {
+      throw new Error(`通信エラー (${res.status})`);
     }
-    return count ? sum / count : 0;
+    const json = await res.json();
+    if (!json || !json.ok) {
+      throw new Error(json?.error || 'AI解析に失敗しました');
+    }
+    return json.result;
   }
 
-  // 金色旗のピクセル解析（攻撃側左／防衛側右の勝利旗 0〜3本）
-  function detectGoldFlagsInRect(img, dxStartH, yTopRatio, dxWidthH, hRatio, difficulty) {
-    const W = img.width;
-    const H = img.height;
-    const cx = W / 2;
-    const sx = Math.max(0, Math.floor(cx + dxStartH * H));
-    const sy = Math.max(0, Math.floor(yTopRatio * H));
-    const sw = Math.min(W - sx, Math.max(1, Math.floor(dxWidthH * H)));
-    const sh = Math.min(H - sy, Math.max(1, Math.floor(hRatio * H)));
-
-    const c = document.createElement('canvas');
-    c.width = sw;
-    c.height = sh;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-    const d = ctx.getImageData(0, 0, sw, sh).data;
-
-    let goldTotal = 0;
-    const colGoldCounts = new Array(sw).fill(0);
-    for (let y = 0; y < sh; y++) {
-      for (let x = 0; x < sw; x++) {
-        const idx = (y * sw + x) * 4;
-        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-        if (r > 160 && g > 115 && b < 120 && (r - b) > 60 && (g - b) > 30) {
-          goldTotal++;
-          colGoldCounts[x]++;
-        }
-      }
-    }
-
-    const totalArea = sw * sh;
-    if (!totalArea || (goldTotal / totalArea) < 0.008) {
-      return 0;
-    }
-
-    // 縦方向に一定以上の金色を含む列の連続クラスタ数をカウント
-    const colThreshold = Math.max(2, Math.floor(sh * 0.14));
-    let clusters = 0;
-    let inCluster = false;
-    let gap = 0;
-    for (let x = 0; x < sw; x++) {
-      if (colGoldCounts[x] >= colThreshold) {
-        if (!inCluster) {
-          clusters++;
-          inCluster = true;
-        }
-        gap = 0;
-      } else if (inCluster) {
-        gap++;
-        if (gap > Math.max(2, Math.floor(sw * 0.015))) {
-          inCluster = false;
-        }
-      }
-    }
-
-    const expectedByDiff = difficulty === 'Hard' ? 3 : (difficulty === 'Easy' ? 1 : 2);
-    if (clusters >= 1 && clusters <= 3) {
-      // 勝利時は難易度規定の旗本数が立つ仕様のため、潰れ・割れを難易度と照合して補正
-      if (clusters === 1 && expectedByDiff > 1 && (goldTotal / totalArea) > 0.04) {
-        return expectedByDiff;
-      }
-      return Math.min(3, clusters);
-    }
-    return expectedByDiff;
-  }
-
-  // ===== スケジュール画像解析（12:00〜13:59の本番期間のみ日付昇順抽出） =====
+  // ===== 1. スケジュール画像解析 =====
 
   async function handleScheduleUpload(event) {
     const files = Array.from(event.target.files);
     if (!files.length) return;
-    showToast('スケジュール画像を解析中...');
+    showToast(`スケジュール画像（${files.length}枚）をAI解析中...`);
 
-    let allText = '';
-    for (const file of files) {
-      const img = await loadImageFromFile(file);
-      const canvas = cropCenteredRect(img, -0.72, 0.11, 1.44, 0.78, { scale: 2.2, invert: true });
-      const txt = await recognizeCanvas(canvas, '6');
-      allText += '\n' + txt;
-    }
-
-    const periodRegex = /(20\d{2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s+(\d{1,2})\s*[:;.]\s*(\d{2})\s*[~〜\-～ー]\s*(20\d{2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s+(\d{1,2})\s*[:;.]\s*(\d{2})/g;
-    const rawMatches = [...allText.matchAll(periodRegex)];
-
-    const battleMap = new Map();
-    rawMatches.forEach(m => {
-      const sh = Number(m[4]);
-      const eh = Number(m[9]);
-      // 戦闘期間（12:00〜13:59）のみを抽出し、マッチング・準備・休戦・投票期間を除外
-      if (sh === 12 && eh === 13) {
-        const y1 = m[1], mo1 = m[2].padStart(2, '0'), d1 = m[3].padStart(2, '0');
-        const y2 = m[6], mo2 = m[7].padStart(2, '0'), d2 = m[8].padStart(2, '0');
-        const key = `${y1}/${mo1}/${d1}`;
-        battleMap.set(key, {
-          sortKey: `${y1}${mo1}${d1}`,
-          ym: `${y1}-${mo1}`,
-          startDate: `${y1}/${mo1}/${d1}`,
-          endDate: `${y2}/${mo2}/${d2}`
+    try {
+      const battleMap = new Map();
+      for (let i = 0; i < files.length; i++) {
+        showToast(`スケジュール解析中 (${i + 1}/${files.length}枚目)...`);
+        const result = await callGasRelay('schedule', files[i]);
+        const list = Array.isArray(result?.battles) ? result.battles : [];
+        list.forEach(b => {
+          const sMatch = String(b.startDate || '').match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+          const eMatch = String(b.endDate || '').match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+          if (sMatch && eMatch) {
+            const y1 = sMatch[1], m1 = sMatch[2].padStart(2, '0'), d1 = sMatch[3].padStart(2, '0');
+            const y2 = eMatch[1], m2 = eMatch[2].padStart(2, '0'), d2 = eMatch[3].padStart(2, '0');
+            const key = `${y1}/${m1}/${d1}`;
+            battleMap.set(key, {
+              sortKey: `${y1}${m1}${d1}`,
+              ym: `${y1}-${m1}`,
+              startDate: `${y1}/${m1}/${d1}`,
+              endDate: `${y2}/${m2}/${d2}`
+            });
+          }
         });
       }
-    });
 
-    // 日付の若い順（昇順）にソート：若い3つが選抜戦1〜3、後の3つが本戦1〜3
-    const sortedBattles = Array.from(battleMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+      const sortedBattles = Array.from(battleMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
-    if (sortedBattles.length >= 2) {
-      const firstMonth = sortedBattles[0].ym;
-      if (appState.month && appState.month !== firstMonth) {
-        appState.tournamentNumber += 1;
-      }
-      appState.month = firstMonth;
-
-      for (let i = 0; i < 6 && i < sortedBattles.length; i++) {
-        const b = sortedBattles[i];
-        if (appState.matches[i]) {
-          appState.matches[i].firstHalf.start = `${b.startDate} 12:00:00`;
-          appState.matches[i].firstHalf.end = `${b.startDate} 23:59:59`;
-          appState.matches[i].secondHalf.start = `${b.endDate} 00:00:00`;
-          appState.matches[i].secondHalf.end = `${b.endDate} 13:59:59`;
+      if (sortedBattles.length >= 2) {
+        const firstMonth = sortedBattles[0].ym;
+        if (appState.month && appState.month !== firstMonth) {
+          appState.tournamentNumber += 1;
         }
+        appState.month = firstMonth;
+
+        for (let i = 0; i < 6 && i < sortedBattles.length; i++) {
+          const b = sortedBattles[i];
+          if (appState.matches[i]) {
+            appState.matches[i].firstHalf.start = `${b.startDate} 12:00:00`;
+            appState.matches[i].firstHalf.end = `${b.startDate} 23:59:59`;
+            appState.matches[i].secondHalf.start = `${b.endDate} 00:00:00`;
+            appState.matches[i].secondHalf.end = `${b.endDate} 13:59:59`;
+          }
+        }
+        saveState();
+        syncUI();
+        showToast(`第${appState.tournamentNumber}回の日程（${Math.min(6, sortedBattles.length)}戦分）を自動生成しました`);
+      } else {
+        showToast('本番日程を抽出できませんでした。画像を確認してください');
       }
-      saveState();
-      syncUI();
-      showToast(`第${appState.tournamentNumber}回の日程（${Math.min(6, sortedBattles.length)}戦分）を自動生成しました`);
-    } else {
-      showToast('本番日程（12:00〜13:59）の抽出に失敗しました。画像を確認してください');
+    } catch (e) {
+      console.error(e);
+      showToast(`スケジュール解析エラー: ${e.message}`);
     }
     event.target.value = '';
   }
@@ -1399,67 +1290,39 @@
     downloadJsonFile(outObj, `${appState.tournamentNumber}.json`);
   }
 
-  // ===== 名簿画像解析（同盟詳細4カードの名前枠を切り抜き抽出） =====
+  // ===== 2. 名簿画像解析 =====
 
   async function handleRosterImageUpload(event) {
     const files = Array.from(event.target.files);
     if (!files.length) return;
-    showToast('名簿画像を読み取り中...');
 
-    const cardNameTops = [0.142, 0.332, 0.522, 0.712];
-    const extracted = [];
-
-    for (const f of files) {
-      const img = await loadImageFromFile(f);
-      let foundInCards = 0;
-
-      for (const topY of cardNameTops) {
-        const canvas = cropCenteredRect(img, -0.41, topY, 0.72, 0.058, { scale: 2.8, invert: false });
-        const raw = await recognizeCanvas(canvas, '7');
-        const cleaned = cleanOcrPlayerName(raw);
-        if (cleaned && !isRosterNoise(cleaned)) {
-          extracted.push(cleaned);
-          foundInCards++;
-        }
-      }
-
-      // カード位置で取れなかった別レイアウト時のフォールバック
-      if (foundInCards === 0) {
-        const fullCanvas = cropCenteredRect(img, -0.60, 0.10, 1.20, 0.80, { scale: 2.0, invert: false });
-        const txt = await recognizeCanvas(fullCanvas, '6');
-        txt.split(/\r?\n/).forEach(line => {
-          const c = cleanOcrPlayerName(line);
-          if (c && c.length <= 16 && !isRosterNoise(c)) {
-            extracted.push(c);
-          }
+    try {
+      const extracted = [];
+      for (let i = 0; i < files.length; i++) {
+        showToast(`名簿AI解析中 (${i + 1}/${files.length}枚目)...`);
+        const result = await callGasRelay('roster', files[i]);
+        const names = Array.isArray(result?.names) ? result.names : [];
+        names.forEach(n => {
+          const cleaned = String(n || '').trim();
+          if (cleaned) extracted.push(cleaned);
         });
       }
-    }
 
-    const uniqueNames = [...new Set(extracted)].slice(0, 20);
-    if (uniqueNames.length > 0) {
-      document.getElementById('rosterTextarea').value = uniqueNames.join('\n');
-      showToast(`名簿候補を${uniqueNames.length}名抽出しました。内容を確認して「名簿を更新・保存」を押してください`);
-    } else {
-      showToast('名簿を読み取れませんでした。画像を確認してください');
+      const uniqueNames = [...new Set(extracted)].slice(0, 20);
+      if (uniqueNames.length > 0) {
+        document.getElementById('rosterTextarea').value = uniqueNames.join('\n');
+        showToast(`名簿${uniqueNames.length}名を抽出しました。「名簿を更新・保存」を押してください`);
+      } else {
+        showToast('名簿を読み取れませんでした。画像を確認してください');
+      }
+    } catch (e) {
+      console.error(e);
+      showToast(`名簿読取エラー: ${e.message}`);
     }
     event.target.value = '';
   }
 
-  function cleanOcrPlayerName(raw) {
-    return (raw || '')
-      .replace(/[\r\n]+/g, ' ')
-      .replace(/\s+/g, '')
-      .replace(/^[•・|:：\.\-]+/, '')
-      .trim();
-  }
-
-  function isRosterNoise(str) {
-    return /^(総戦力|最終ログイン|累計同盟|同盟詳細|皆との絆|想いを紡ぐ者|脱退|自分|盟主|副盟主|W\d+|\d[\d,]*|[\d]+時間|[\d]+分|[\d]+日)$/.test(str)
-      || str.includes('総戦力') || str.includes('最終ログイン') || str.includes('累計同盟');
-  }
-
-  // ===== スクショ一括登録（対戦トップ・攻撃ログ・防衛ログ） =====
+  // ===== 3. 対戦トップ・戦闘ログ一括登録 =====
 
   function openScanModal() {
     renderFallbackMatchSelect();
@@ -1490,191 +1353,102 @@
     const progText = document.getElementById('ocrProgressText');
     const progBar = document.getElementById('ocrProgressBar');
     progWrap.style.display = 'block';
+    progBar.style.width = '0%';
     pendingParsedLogs = [];
-
-    const apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
+    const errors = [];
+    const fallbackMatchId = Number(document.getElementById('fallbackMatchSelect').value);
 
     for (let i = 0; i < files.length; i++) {
-      progText.textContent = `現在 ${i + 1} / ${files.length} 枚目を解析中...`;
+      progText.textContent = `AI解析中... (${i + 1} / ${files.length} 枚目)`;
+
+      try {
+        const res = await callGasRelay('battle', files[i], appState.members);
+        const parsedItems = convertGasBattleResult(res, fallbackMatchId);
+
+        parsedItems.forEach(item => {
+          if (item.type === 'opponent') {
+            const dupOpp = pendingParsedLogs.some(p => p.type === 'opponent' && p.matchId === item.matchId);
+            if (!dupOpp && item.opponentAlliance) pendingParsedLogs.push(item);
+          } else {
+            const dupLog = item.timestamp && (
+              appState.recordedTimestamps.includes(item.timestamp) ||
+              pendingParsedLogs.some(p => p.type !== 'opponent' && p.timestamp === item.timestamp)
+            );
+            if (!dupLog) pendingParsedLogs.push(item);
+          }
+        });
+      } catch (err) {
+        console.error(err);
+        errors.push(`${files[i].name || `${i + 1}枚目`}: ${err.message || '解析エラー'}`);
+      }
+
       progBar.style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
-
-      const parsedItems = apiKey
-        ? await parseWithGeminiVision(files[i], apiKey)
-        : await parseWithBrowserOcr(files[i]);
-
-      parsedItems.forEach(item => {
-        if (item.type === 'opponent') {
-          const dupOpp = pendingParsedLogs.some(p => p.type === 'opponent' && p.matchId === item.matchId);
-          if (!dupOpp && item.opponentAlliance) pendingParsedLogs.push(item);
-        } else {
-          const dupLog = item.timestamp && (
-            appState.recordedTimestamps.includes(item.timestamp) ||
-            pendingParsedLogs.some(p => p.type !== 'opponent' && p.timestamp === item.timestamp)
-          );
-          if (!dupLog) pendingParsedLogs.push(item);
-        }
-      });
     }
 
-    progText.textContent = `全 ${files.length} 枚の解析が完了しました。内容を確認してください。`;
-    renderParsedPreview();
+    progText.textContent = errors.length
+      ? `全 ${files.length} 枚の処理が完了しました（一部エラーあり）`
+      : `全 ${files.length} 枚のAI解析が完了しました。内容を確認してください。`;
+
+    renderParsedPreview(errors);
     event.target.value = '';
   }
 
-  async function parseWithBrowserOcr(file) {
-    const img = await loadImageFromFile(file);
+  function convertGasBattleResult(res, fallbackMatchId) {
     const items = [];
-    const fallbackMatchId = Number(document.getElementById('fallbackMatchSelect').value);
+    if (!res) return items;
 
-    // 1. ログ画面かどうかを「タブ明暗差」＋「1段目タイムスタンプ」で判定
-    const leftTabLum = getRectBrightness(img, -0.19, 0.105, 0.16, 0.032);
-    const rightTabLum = getRectBrightness(img, 0.03, 0.105, 0.16, 0.032);
-    const tabDiff = Math.abs(leftTabLum - rightTabLum);
+    if (res.screen === 'top') {
+      const detMatchId = detectMatchByShortDate(res.date || '', fallbackMatchId);
+      items.push({
+        type: 'opponent',
+        matchId: detMatchId,
+        opponentAlliance: String(res.opponentAlliance || '').trim()
+      });
+      return items;
+    }
 
-    const row1TsCanvas = cropCenteredRect(img, -0.15, 0.326, 0.30, 0.046, { scale: 2.8, invert: true });
-    const row1TsText = await recognizeCanvas(row1TsCanvas, '7');
-    const isLogScreen = tabDiff > 35 || /20\d{2}\s*[\/\-]\s*\d{1,2}\s*[\/\-]\s*\d{1,2}/.test(row1TsText);
-
-    if (isLogScreen) {
-      let logType = leftTabLum >= rightTabLum ? 'attack' : 'defense';
-      if (tabDiff <= 35) {
-        const hdrCanvas = cropCenteredRect(img, -0.22, 0.095, 0.44, 0.050, { scale: 2.2, invert: true });
-        const hdrTxt = await recognizeCanvas(hdrCanvas, '7');
-        if (hdrTxt.includes('防衛')) logType = 'defense';
-      }
-
-      // 戦闘ログ上部右側の相手同盟名も取得（未設定時のみ登録提案）
-      const oppHdrCanvas = cropCenteredRect(img, 0.12, 0.162, 0.44, 0.042, { scale: 2.5, invert: true });
-      const oppAllianceName = cleanOcrPlayerName(await recognizeCanvas(oppHdrCanvas, '7'));
-
-      const rowTops = [0.222, 0.402, 0.582];
+    if (res.screen === 'log') {
+      const logType = res.tab === 'defense' ? 'defense' : 'attack';
+      const logs = Array.isArray(res.logs) ? res.logs : [];
       let detectedMatchIdForHeader = fallbackMatchId;
 
-      for (let r = 0; r < rowTops.length; r++) {
-        const yTop = rowTops[r];
-        const tsText = r === 0
-          ? row1TsText
-          : await recognizeCanvas(cropCenteredRect(img, -0.15, yTop + 0.104, 0.30, 0.046, { scale: 2.8, invert: true }), '7');
+      logs.forEach(log => {
+        const tsRaw = String(log.timestamp || '').trim();
+        const tsM = tsRaw.match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})/);
+        const ts = tsM
+          ? `${tsM[1]}/${tsM[2].padStart(2, '0')}/${tsM[3].padStart(2, '0')} ${tsM[4].padStart(2, '0')}:${tsM[5]}:${tsM[6]}`
+          : tsRaw;
 
-        const tsMatch = tsText.match(/(20\d{2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s+(\d{1,2})\s*[:;.]\s*(\d{2})\s*[:;.]\s*(\d{2})/);
-        if (!tsMatch) continue;
-
-        const ts = `${tsMatch[1]}/${tsMatch[2].padStart(2, '0')}/${tsMatch[3].padStart(2, '0')} ${tsMatch[4].padStart(2, '0')}:${tsMatch[5]}:${tsMatch[6]}`;
-        if (appState.recordedTimestamps.includes(ts)) continue;
+        if (ts && appState.recordedTimestamps.includes(ts)) return;
 
         const det = detectMatchAndHalfByTimestamp(ts, fallbackMatchId);
         detectedMatchIdForHeader = det.matchId;
-
-        // 難易度（中央上部）
-        const diffCanvas = cropCenteredRect(img, -0.095, yTop + 0.018, 0.19, 0.048, { scale: 2.8, invert: true });
-        const diffText = await recognizeCanvas(diffCanvas, '7');
-        const diff = /Hard|Hord|Herd/i.test(diffText) ? 'Hard' : (/Easy|Eosy/i.test(diffText) ? 'Easy' : 'Normal');
-
-        // 旗（攻撃＝左側、防衛＝右側）
-        const flags = logType === 'attack'
-          ? detectGoldFlagsInRect(img, -0.62, yTop + 0.062, 0.21, 0.072, diff)
-          : detectGoldFlagsInRect(img, 0.41, yTop + 0.062, 0.21, 0.072, diff);
-
-        // 左プレイヤー名（自同盟メンバー）
-        const leftNameCanvas = cropCenteredRect(img, -0.67, yTop + 0.012, 0.325, 0.044, { scale: 2.8, invert: true });
-        const leftRaw = cleanOcrPlayerName(await recognizeCanvas(leftNameCanvas, '7'));
-        const matchedMember = matchMemberName(leftRaw);
-
-        // 右プレイヤー名（相手）
-        const rightNameCanvas = cropCenteredRect(img, 0.345, yTop + 0.012, 0.325, 0.044, { scale: 2.8, invert: true });
-        const rightRaw = cleanOcrPlayerName(await recognizeCanvas(rightNameCanvas, '7'));
+        const diff = /Hard/i.test(log.difficulty) ? 'Hard' : (/Easy/i.test(log.difficulty) ? 'Easy' : 'Normal');
+        const flags = Math.min(3, Math.max(0, Number(log.flags) || 0));
 
         items.push({
           type: logType,
           matchId: det.matchId,
           halfKey: det.halfKey,
           timestamp: ts,
-          member: matchedMember,
-          opponentPlayer: rightRaw || '相手プレイヤー',
+          member: matchMemberName(log.member),
+          opponentPlayer: String(log.opponentPlayer || '').trim() || '相手プレイヤー',
           difficulty: diff,
           flags
         });
-      }
+      });
 
+      const oppName = String(res.opponentAlliance || '').trim();
       const targetMatch = appState.matches.find(x => x.matchId === detectedMatchIdForHeader);
-      if (oppAllianceName && targetMatch && !targetMatch.opponentAlliance) {
+      if (oppName && targetMatch && !targetMatch.opponentAlliance) {
         items.unshift({
           type: 'opponent',
           matchId: detectedMatchIdForHeader,
-          opponentAlliance: oppAllianceName
+          opponentAlliance: oppName
         });
       }
-      return items;
-    }
-
-    // 2. 対戦トップ画面の解析（中央上部 MM/DD ＋ 右帯の相手同盟名）
-    const topDateCanvas = cropCenteredRect(img, -0.28, 0.142, 0.56, 0.056, { scale: 2.6, invert: true });
-    const topDateText = await recognizeCanvas(topDateCanvas, '7');
-    const detectedMatchId = detectMatchByShortDate(topDateText, fallbackMatchId);
-
-    const vsRightCanvas = cropCenteredRect(img, 0.15, 0.560, 0.62, 0.075, { scale: 2.6, invert: true });
-    const oppAlliance = cleanOcrPlayerName(await recognizeCanvas(vsRightCanvas, '7'));
-
-    if (oppAlliance) {
-      items.push({
-        type: 'opponent',
-        matchId: detectedMatchId,
-        opponentAlliance
-      });
     }
     return items;
-  }
-
-  async function parseWithGeminiVision(file, apiKey) {
-    try {
-      const base64 = await fileToBase64(file);
-      const prompt = `この画像はスマホゲーム『地獄楽 パラダイスバトル』の画面です。
-1. 対戦トップ画面の場合は、上部中央の開始日付(MM/DD)と右側の相手同盟名を読み取り、[{"type":"opponent","opponentAlliance":"相手同盟名","date":"MM/DD"}] をJSON配列で返してください。
-2. 戦闘ログ画面の場合は、上部タブ（攻撃ログか防衛ログ）と表示されている各段（最大3段）を読み取り、以下の形式のJSON配列のみを返してください。左右は常に「左＝自同盟、右＝相手同盟」です。攻撃ログは左の旗数、防衛ログは右の旗数（Hard勝利=3, Normal勝利=2, Easy勝利=1, 敗北=0）をflagsに入れてください。
-[{"type":"attackまたはdefense","timestamp":"YYYY/MM/DD HH:MM:SS","member":"左プレイヤー名","opponentPlayer":"右プレイヤー名","difficulty":"HardまたはNormalまたはEasy","flags":0から3の整数}]`;
-
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: file.type || 'image/jpeg', data: base64.split(',')[1] } }
-            ]
-          }]
-        })
-      });
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const cleaned = raw.replace(/```json|```/g, '').trim();
-      const parsed = JSON.parse(cleaned);
-      const fallbackMatchId = Number(document.getElementById('fallbackMatchSelect').value);
-
-      return parsed
-        .filter(item => !item.timestamp || !appState.recordedTimestamps.includes(item.timestamp))
-        .map(item => {
-          if (item.type === 'opponent') {
-            const detMatchId = detectMatchByShortDate(item.date || '', fallbackMatchId);
-            return { type: 'opponent', matchId: detMatchId, opponentAlliance: item.opponentAlliance || '' };
-          }
-          const det = detectMatchAndHalfByTimestamp(item.timestamp || '', fallbackMatchId);
-          return {
-            type: item.type === 'defense' ? 'defense' : 'attack',
-            matchId: det.matchId,
-            halfKey: det.halfKey,
-            timestamp: item.timestamp || '',
-            member: matchMemberName(item.member),
-            opponentPlayer: item.opponentPlayer || '',
-            difficulty: item.difficulty || 'Normal',
-            flags: Number(item.flags) || 0
-          };
-        });
-    } catch (e) {
-      return await parseWithBrowserOcr(file);
-    }
   }
 
   function detectMatchByShortDate(dateText, fallbackMatchId) {
@@ -1736,27 +1510,42 @@
     if (partial) return partial;
 
     let bestMember = null;
-    let bestDist = Infinity;
+    let bestScore = -Infinity;
     for (const m of appState.members) {
       const nm = normalizeForMatch(m);
       const dist = levenshtein(normRaw, nm);
-      if (dist < bestDist) {
-        bestDist = dist;
+      let commonBigrams = 0;
+      for (let i = 0; i < nm.length - 1; i++) {
+        if (normRaw.includes(nm.slice(i, i + 2))) commonBigrams++;
+      }
+      const score = commonBigrams * 2 - dist;
+      if (score > bestScore && (commonBigrams >= 1 || dist <= Math.max(2, Math.floor(nm.length * 0.55)))) {
+        bestScore = score;
         bestMember = m;
       }
     }
-    if (bestMember && bestDist <= Math.max(2, Math.floor(normalizeForMatch(bestMember).length * 0.5))) {
-      return bestMember;
-    }
-    return appState.members[0];
+    return bestMember || appState.members[0];
   }
 
-  function renderParsedPreview() {
+  function renderParsedPreview(errors = []) {
     const listEl = document.getElementById('ocrPreviewList');
     listEl.innerHTML = '';
 
+    errors.forEach(errMsg => {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'preview-item';
+      errDiv.style.borderColor = 'var(--hard)';
+      errDiv.style.color = '#ff9999';
+      errDiv.textContent = `⚠️ ${errMsg}`;
+      listEl.appendChild(errDiv);
+    });
+
     if (pendingParsedLogs.length === 0) {
-      listEl.innerHTML = '<div style="color:#aaa; text-align:center;">新規のログは見つかりませんでした（重複ログは自動除外されます）。</div>';
+      const emptyDiv = document.createElement('div');
+      emptyDiv.style.color = '#aaa';
+      emptyDiv.style.textAlign = 'center';
+      emptyDiv.textContent = '新規のログは見つかりませんでした（重複ログは自動除外されます）。';
+      listEl.appendChild(emptyDiv);
       document.getElementById('confirmLogsBtn').style.display = 'none';
       return;
     }
@@ -1772,7 +1561,7 @@
             <select onchange="pendingParsedLogs[${idx}].matchId = Number(this.value)">
               ${appState.matches.map(m => `<option value="${m.matchId}" ${m.matchId === item.matchId ? 'selected' : ''}>${escapeHtml(m.stage)}</option>`).join('')}
             </select>
-            <input type="text" value="${escapeHtml(item.opponentAlliance)}" onchange="pendingParsedLogs[${idx}].opponentAlliance = this.value" />
+            <input type="text" value="${escapeHtml(item.opponentAlliance)}" placeholder="相手同盟名" onchange="pendingParsedLogs[${idx}].opponentAlliance = this.value" />
           </div>
         `;
       } else {
@@ -1819,12 +1608,16 @@
   }
 
   function commitParsedLogs() {
+    let savedCount = 0;
     pendingParsedLogs.forEach(item => {
       const m = appState.matches.find(x => x.matchId === item.matchId);
       if (!m) return;
 
       if (item.type === 'opponent') {
-        m.opponentAlliance = item.opponentAlliance;
+        if (item.opponentAlliance && item.opponentAlliance.trim()) {
+          m.opponentAlliance = item.opponentAlliance.trim();
+          savedCount++;
+        }
       } else {
         if (!m[item.halfKey].records[item.member]) {
           m[item.halfKey].records[item.member] = { attended: false, atkFlags: 0, atkDiff: 'None', atkOpp: '', defFlags: 0, defDiff: 'None', defOpp: '' };
@@ -1843,13 +1636,14 @@
         if (item.timestamp && !appState.recordedTimestamps.includes(item.timestamp)) {
           appState.recordedTimestamps.push(item.timestamp);
         }
+        savedCount++;
       }
     });
 
     saveState();
     closeModal('scanModal');
     syncUI();
-    showToast(`${pendingParsedLogs.length}件のデータを確定保存しました`);
+    showToast(`${savedCount}件のデータを確定保存しました`);
   }
 
   function loadImageFromFile(file) {
@@ -1857,17 +1651,8 @@
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = reject;
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('画像の読込に失敗しました')); };
       img.src = url;
-    });
-  }
-
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
     });
   }
 
@@ -1958,8 +1743,8 @@
     if (currentMode === 'attendance') {
       title.textContent = '❓ 使い方ガイド（出欠モード）';
       body.innerHTML = `
-        <div><b>① 初期設定（初回のみ）</b><br>右上の「⚙️管理」から、同盟メンバー20名の名前を登録します。</div>
-        <div><b>② スクショを一括登録</b><br>右上の「📸登録」から、戦闘ログ（攻撃ログ・防衛ログ）のスクショをまとめて選びます。戦闘時刻から「前半（12:00〜23:59）」と「後半（00:00〜13:59）」へ自動で振り分けられます。</div>
+        <div><b>① 初期設定（初回のみ）</b><br>右上の「⚙️管理」から、名簿スクショを読み取るか手動入力で同盟メンバー20名を登録します。</div>
+        <div><b>② スクショを一括登録</b><br>右上の「📸登録」から、対戦トップ・攻撃ログ・防衛ログのスクショをまとめて選びます。戦闘時刻から「前半（12:00〜23:59）」と「後半（00:00〜13:59）」へ自動で振り分けられます。</div>
         <div><b>③ 未稼働メンバーへの声かけ</b><br>試合画面の下にある「前半」「後半」「全て」ボタンを押すと、ゲーム内チャットにそのまま貼れる横1行形式でコピーされます。</div>
         <div style="color:var(--normal);"><b>⚠️ データ消去の注意</b><br>Safariの「履歴とWebサイトデータを消去」を行うと保存データが消えます。「⚙️管理」の「テキストコピー退避」でメモ帳等に控えておくと安心です。</div>
       `;
