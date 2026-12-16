@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>地獄楽 パラダイスバトル 争覇戦管理</title>
+  <link rel="icon" href="./avatar.jpeg" />
+  <link rel="apple-touch-icon" href="./avatar.jpeg" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --dark-bg: rgba(12, 14, 12, 0.90);
+      --panel-bg: rgba(22, 26, 22, 0.92);
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --hard: #ff4d4d;
+      --normal: #ffb84d;
+      --easy: #4dff88;
+      --inactive: #777777;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+      color: #f0f0f0;
+      background-color: #0b0e0b;
+      background-image: url('./bg.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+      html, body {
+        background-image: url('./bg_mobile.jpeg');
+      }
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 560px;
+      margin: 0 auto;
+      background: rgba(8, 10, 8, 0.72);
+      border-left: 1px solid var(--border-gold);
+      border-right: 1px solid var(--border-gold);
+    }
+
+    header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: linear-gradient(180deg, rgba(18,22,18,0.98) 0%, rgba(12,15,12,0.92) 100%);
+      border-bottom: 1.5px solid var(--border-gold);
+      z-index: 20;
+    }
+
+    .logo-home-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      height: 44px;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .logo-home-btn img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      mix-blend-mode: lighten;
+    }
+
+    .logo-num-overlay {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 4px #000, 0 0 8px #b8860b;
+      pointer-events: none;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 35, 30, 0.9);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      color: var(--gold-light);
+      padding: 4px 8px;
+      font-size: 10px;
+      cursor: pointer;
+      min-width: 48px;
+    }
+
+    .icon-btn span.emoji {
+      font-size: 15px;
+      line-height: 1.1;
+    }
+
+    main {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    .top-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+    }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .match-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .match-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .match-stage {
+      font-weight: bold;
+      color: var(--gold);
+      font-size: 14px;
+    }
+
+    .match-date {
+      font-size: 11px;
+      color: #bbb;
+    }
+
+    .match-card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vs-alliance {
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff;
+      background: rgba(255,255,255,0.07);
+      padding: 4px 8px;
+      border-radius: 5px;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .open-match-btn {
+      background: linear-gradient(135deg, #2e4a2e, #1b2e1b);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .match-view-header {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #666;
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .admin-subtabs {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .subtab-btn {
+      flex: 1;
+      padding: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 5px;
+      border: 1px solid var(--border-gold);
+      background: rgba(20, 24, 20, 0.8);
+      color: #aaa;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: rgba(212, 175, 55, 0.25);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    .summary-strip {
+      flex: 0 0 auto;
+      text-align: center;
+      font-size: 11px;
+      color: var(--gold-light);
+      background: rgba(0, 0, 0, 0.5);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .roster-table-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--dark-bg);
+      min-height: 0;
+    }
+
+    .roster-thead {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 34% 33% 33%;
+      background: rgba(212, 175, 55, 0.22);
+      border-bottom: 1px solid var(--border-gold);
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--gold-light);
+      text-align: center;
+      padding: 3px 0;
+    }
+
+    .roster-thead div:first-child {
+      text-align: left;
+      padding-left: 8px;
+    }
+
+    .roster-tbody {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .roster-row {
+      flex: 1 1 0;
+      display: grid;
+      grid-template-columns: 34% 33% 33%;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: clamp(10px, 1.55vh, 13px);
+      line-height: 1;
+      min-height: 0;
+    }
+
+    .roster-row:last-child {
+      border-bottom: none;
+    }
+
+    .cell-name {
+      padding-left: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .cell-val {
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 2px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .diff-Hard { color: var(--hard); font-weight: bold; }
+    .diff-Normal { color: var(--normal); font-weight: bold; }
+    .diff-Easy { color: var(--easy); font-weight: bold; }
+    .diff-None { color: var(--inactive); }
+
+    .copy-box {
+      flex: 0 0 auto;
+      margin-top: 5px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+
+    .copy-box-title {
+      text-align: center;
+      font-size: 11px;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+      font-weight: bold;
+    }
+
+    .copy-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+    }
+
+    .copy-btn {
+      background: linear-gradient(180deg, #333a33, #1f241f);
+      border: 1px solid var(--gold);
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 5px 0;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .settings-grid-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      padding-bottom: 3px;
+    }
+
+    label.small-lbl {
+      font-size: 10px;
+      color: #ccc;
+      display: block;
+    }
+
+    select, input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: #111511;
+      border: 1px solid #555;
+      color: #fff;
+      border-radius: 5px;
+      padding: 5px;
+      font-size: 11px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 95px;
+      line-height: 1.35;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #b8860b, #8b6508);
+      border: 1px solid #f3e5ab;
+      color: #fff;
+      font-weight: bold;
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .action-btn.secondary {
+      background: #252b25;
+      border-color: #777;
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    footer {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(12, 15, 12, 0.96);
+      border-top: 1.5px solid var(--border-gold);
+    }
+
+    .mode-switch-btn {
+      padding: 7px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: bold;
+      border: 1px solid #555;
+      background: #1a1e1a;
+      color: #999;
+      cursor: pointer;
+    }
+
+    .mode-switch-btn.active {
+      background: linear-gradient(135deg, rgba(212,175,55,0.35), rgba(46,74,46,0.6));
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      background: #161a16;
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(212, 175, 55, 0.2);
+      border-bottom: 1px solid var(--border-gold);
+      font-weight: bold;
+      font-size: 13px;
+      color: var(--gold-light);
+    }
+
+    .modal-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 14px;
+      background: #222;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid #555;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4dff88, #d4af37);
+      transition: width 0.2s;
+    }
+
+    .preview-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .preview-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(212, 175, 55, 0.95);
+      color: #000;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 7px 16px;
+      border-radius: 20px;
+      z-index: 200;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <header>
+    <button class="logo-home-btn" onclick="navigateTo('top')" title="トップ日程表へ戻る">
+      <img src="./image.png" alt="争覇戦ロゴ" onerror="this.style.display='none'; document.getElementById('fallbackTitle').style.display='inline';" />
+      <span class="logo-num-overlay" id="headerNumOverlay">14</span>
+      <span id="fallbackTitle" style="display:none; color:var(--gold); font-weight:bold; font-size:16px;">第<span id="fallbackNum">14</span>回 争覇戦</span>
+    </button>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openHelpModal()">
+        <span class="emoji">❓</span><span>使い方</span>
+      </button>
+      <button class="icon-btn" onclick="openScanModal()">
+        <span class="emoji">📸</span><span>登録</span>
+      </button>
+      <button class="icon-btn" onclick="navigateTo('settings')">
+        <span class="emoji">⚙️</span><span>管理</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-top" class="view-section active">
+      <div class="top-header-bar">
+        <span style="font-size:13px; font-weight:bold; color:var(--gold-light);" id="topTournamentLabel">第14回 争覇戦 日程表</span>
+        <span style="font-size:11px; color:#aaa;" id="topMemberCountLabel">名簿: 20名</span>
+      </div>
+      <div class="match-list" id="matchListContainer"></div>
+    </section>
+
+    <section id="view-match" class="view-section">
+      <div class="match-view-header">
+        <button class="back-btn" onclick="navigateTo('top')">◀ 日程表</button>
+        <span id="matchViewTitle" style="font-weight:bold; color:var(--gold-light);">選抜戦1戦目 vs 未設定</span>
+        <span id="matchViewDate" style="font-size:10px; color:#bbb;">--/--</span>
+      </div>
+
+      <div class="admin-subtabs" id="adminSubtabs" style="display:none;">
+        <button class="subtab-btn active" id="tabAttackBtn" onclick="switchAdminSubtab('attack')">⚔️ 攻撃状況（獲得旗）</button>
+        <button class="subtab-btn" id="tabDefenseBtn" onclick="switchAdminSubtab('defense')">🛡️ 防衛状況（被弾旗）</button>
+      </div>
+
+      <div class="summary-strip" id="matchSummaryStrip">出席: 0/20 ｜ 後半: 0/20</div>
+
+      <div class="roster-table-wrap">
+        <div class="roster-thead" id="rosterThead">
+          <div>名前</div>
+          <div>前半 (12:00~)</div>
+          <div>後半 (00:00~)</div>
+        </div>
+        <div class="roster-tbody" id="rosterTbody"></div>
+      </div>
+
+      <div class="copy-box" id="attendanceCopyBox">
+        <div class="copy-box-title">📋 未攻撃者をコピー（ゲーム内チャット用横1行）</div>
+        <div class="copy-btn-row">
+          <button class="copy-btn" onclick="copyInactive('first')">前半</button>
+          <button class="copy-btn" onclick="copyInactive('second')">後半</button>
+          <button class="copy-btn" onclick="copyInactive('all')">全て (×2優先)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view-section">
+      <div class="match-view-header">
+        <button class="back-btn" onclick="navigateTo('top')">◀ 戻る</button>
+        <span style="font-weight:bold; color:var(--gold-light);">⚙️ 管理設定・データ管理</span>
+        <span style="font-size:10px; color:#aaa;">自動保存ON</span>
+      </div>
+
+      <div class="settings-grid-top">
+        <div class="card-box">
+          <div class="card-title">📅 今期スケジュール</div>
+          <label class="small-lbl">開催回数（月変更で自動+1対応）</label>
+          <select id="tournamentNumSelect" onchange="changeTournamentNumber(this.value)"></select>
+          <label class="small-lbl">スケジュール画像2枚（選抜・本戦）</label>
+          <input type="file" id="scheduleFileInput" accept="image/*" multiple style="font-size:10px;" onchange="handleScheduleUpload(event)" />
+          <button class="action-btn" onclick="exportScheduleJson()">📥 <span id="exportJsonNumLabel">14</span>.json 出力</button>
+        </div>
+
+        <div class="card-box">
+          <div class="card-title">👥 メンバー名簿 (20名)</div>
+          <label class="small-lbl">名簿スクショから自動読取</label>
+          <input type="file" id="rosterImageInput" accept="image/*" multiple style="font-size:10px;" onchange="handleRosterImageUpload(event)" />
+          <textarea id="rosterTextarea" placeholder="改行区切りで20名入力"></textarea>
+          <button class="action-btn" onclick="saveRosterFromTextarea()">✅ 名簿を更新・保存</button>
+        </div>
+      </div>
+
+      <div class="card-box" style="margin-bottom:8px;">
+        <div class="card-title">💾 データ保存・バックアップ・CSV出力</div>
+        <div class="backup-grid">
+          <button class="action-btn secondary" onclick="downloadFullBackupJson()">📁 全データJSON保存</button>
+          <button class="action-btn secondary" onclick="document.getElementById('restoreJsonInput').click()">📂 JSONから復元</button>
+          <button class="action-btn secondary" onclick="copyBackupText()">📋 テキストコピー退避</button>
+          <button class="action-btn secondary" onclick="openTextRestoreModal()">📝 テキスト貼付復元</button>
+        </div>
+        <input type="file" id="restoreJsonInput" accept=".json" style="display:none;" onchange="restoreFullBackupJson(event)" />
+        <button class="action-btn" style="margin-top:4px;" onclick="exportCurrentMatchCsv()">📊 スプシ転記用 CSVダウンロード</button>
+      </div>
+
+      <div class="card-box">
+        <div class="card-title">🤖 高精度AI解析オプション（任意）</div>
+        <label class="small-lbl">未入力時はAPI不要のブラウザOCRで動作します。Gemini APIキーを入れるとAI画像認識に切り替わります。</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy...（空欄でも利用可能）" onchange="saveGeminiKey(this.value)" />
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="mode-switch-btn active" id="btnModeAttendance" onclick="setAppMode('attendance')">⭕️ 出欠モード</button>
+    <button class="mode-switch-btn" id="btnModeAdmin" onclick="setAppMode('admin')">⚔️ 管理モード</button>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="scanModal">
+  <div class="modal-window">
+    <div class="modal-header">
+      <span>📸 スクショ一括登録（対戦相手・戦闘ログ）</span>
+      <button class="back-btn" onclick="closeModal('scanModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px; color:#ccc;">
+        ・対戦トップ画面、攻撃ログ、防衛ログを<b>枚数制限なし</b>でまとめて選択できます。<br>
+        ・戦闘時刻から「何戦目の前半（12:00〜23:59）か後半（00:00〜13:59）か」を自動振り分けし、同じ日時の重複登録は自動で防ぎます。
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label style="font-size:11px; white-space:nowrap;">対象戦(自動判別不可時):</label>
+        <select id="fallbackMatchSelect"></select>
+      </div>
+      <input type="file" id="battleLogInput" accept="image/*" multiple onchange="processBattleScreenshots(event)" />
+
+      <div id="ocrProgressWrap" style="display:none;">
+        <div id="ocrProgressText" style="font-size:11px; color:var(--gold-light); margin-bottom:3px;">解析準備中...</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="ocrProgressBar"></div></div>
+      </div>
+
+      <div id="ocrPreviewList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <button class="action-btn" id="confirmLogsBtn" style="display:none;" onclick="commitParsedLogs()">✅ この内容で確定保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal-window">
+    <div class="modal-header">
+      <span id="helpModalTitle">❓ 使い方マニュアル</span>
+      <button class="back-btn" onclick="closeModal('helpModal')">✕</button>
+    </div>
+    <div class="modal-body" id="helpModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editCellModal">
+  <div class="modal-window">
+    <div class="modal-header">
+      <span id="editCellTitle">手動修正</span>
+      <button class="back-btn" onclick="closeModal('editCellModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="small-lbl">出欠ステータス（攻撃ログ基準）</label>
+      <select id="editAttSelect">
+        <option value="true">⭕️ 出席（攻撃済み）</option>
+        <option value="false">❌ 欠席（未稼働）</option>
+      </select>
+      <label class="small-lbl">獲得旗数 / 被弾旗数 (0〜3)</label>
+      <select id="editFlagsSelect">
+        <option value="0">0本</option>
+        <option value="1">1本</option>
+        <option value="2">2本</option>
+        <option value="3">3本</option>
+      </select>
+      <label class="small-lbl">難易度</label>
+      <select id="editDiffSelect">
+        <option value="None">未稼働</option>
+        <option value="Hard">Hard（赤）</option>
+        <option value="Normal">Normal（黄）</option>
+        <option value="Easy">Easy（緑）</option>
+      </select>
+      <label class="small-lbl">対戦相手プレイヤー名</label>
+      <input type="text" id="editOppInput" placeholder="相手プレイヤー名" />
+      <button class="action-btn" onclick="saveCellEdit()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="textRestoreModal">
+  <div class="modal-window">
+    <div class="modal-header">
+      <span>📝 バックアップテキストから復元</span>
+      <button class="back-btn" onclick="closeModal('textRestoreModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="small-lbl">LINEやメモ帳に控えておいたデータを貼り付けてください。</label>
+      <textarea id="restoreTextArea" placeholder='{"tournamentNumber":14,...}'></textarea>
+      <button class="action-btn" onclick="executeTextRestore()">データを復元する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg">コピーしました</div>
+
+<script>
+  const STORAGE_KEY = 'parabato_souhasen_v1';
+  const API_KEY_STORAGE = 'parabato_gemini_key';
+
+  const DEFAULT_MEMBERS = [
+    "画眉丸", "佐切", "弔兵衛", "桐馬", "杠",
+    "士遠", "典坐", "ヌルガイ", "付知", "仙汰",
+    "巌鉄斎", "期聖", "蓮", "桃花", "牡丹",
+    "菊花", "朱槿", "殊現", "衛善", "十禾"
+  ];
+
+  let appState = {
+    tournamentNumber: 14,
+    month: "2026-12",
+    members: [...DEFAULT_MEMBERS],
+    recordedTimestamps: [],
+    matches: createDefaultMatches("2026-12")
+  };
+
+  let currentMode = 'attendance';
+  let currentAdminSubtab = 'attack';
+  let activeMatchId = 1;
+  let pendingParsedLogs = [];
+  let editingTarget = null;
+  let sharedOcrWorker = null;
+
+  function createDefaultMatches(ym) {
+    const stages = ["選抜戦1戦目", "選抜戦2戦目", "選抜戦3戦目", "本戦1戦目", "本戦2戦目", "本戦3戦目"];
+    const startDays = [14, 16, 18, 21, 23, 25];
+    return stages.map((stage, idx) => {
+      const day1 = startDays[idx];
+      const day2 = day1 + 1;
+      const d1 = String(day1).padStart(2, '0');
+      const d2 = String(day2).padStart(2, '0');
+      return {
+        matchId: idx + 1,
+        stage,
+        opponentAlliance: "",
+        firstHalf: { start: `${ym.replace('-', '/')}/${d1} 12:00:00`, end: `${ym.replace('-', '/')}/${d1} 23:59:59`, records: {} },
+        secondHalf: { start: `${ym.replace('-', '/')}/${d2} 00:00:00`, end: `${ym.replace('-', '/')}/${d2} 13:59:59`, records: {} }
+      };
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    initTournamentSelect();
+    const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
+    document.getElementById('geminiApiKeyInput').value = savedKey;
+
+    const localSaved = localStorage.getItem(STORAGE_KEY);
+    if (localSaved) {
+      try {
+        appState = JSON.parse(localSaved);
+      } catch (e) { console.error(e); }
+    }
+
+    try {
+      const nextNum = appState.tournamentNumber || 14;
+      const res = await fetch(`./${nextNum}.json`, { cache: 'no-store' });
+      if (res.ok) {
+        const remoteJson = await res.json();
+        if (!localSaved || remoteJson.tournamentNumber > appState.tournamentNumber) {
+          mergeScheduleJson(remoteJson);
+          showToast(`公式日程データ(${nextNum}.json)を自動読込しました`);
+        }
+      }
+    } catch (e) {}
+
+    syncUI();
+  });
+
+  function initTournamentSelect() {
+    const sel = document.getElementById('tournamentNumSelect');
+    sel.innerHTML = '';
+    for (let i = 14; i <= 60; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `第 ${i} 回`;
+      sel.appendChild(opt);
+    }
+  }
+
+  function mergeScheduleJson(json) {
+    appState.tournamentNumber = json.tournamentNumber || appState.tournamentNumber;
+    appState.month = json.month || appState.month;
+    if (Array.isArray(json.matches)) {
+      json.matches.forEach((m, idx) => {
+        if (appState.matches[idx]) {
+          appState.matches[idx].stage = m.stage || appState.matches[idx].stage;
+          if (m.firstHalf) {
+            appState.matches[idx].firstHalf.start = m.firstHalf.start;
+            appState.matches[idx].firstHalf.end = m.firstHalf.end;
+          }
+          if (m.secondHalf) {
+            appState.matches[idx].secondHalf.start = m.secondHalf.start;
+            appState.matches[idx].secondHalf.end = m.secondHalf.end;
+          }
+        }
+      });
+    }
+    saveState();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }
+
+  function syncUI() {
+    document.getElementById('headerNumOverlay').textContent = appState.tournamentNumber;
+    document.getElementById('fallbackNum').textContent = appState.tournamentNumber;
+    document.getElementById('topTournamentLabel').textContent = `第${appState.tournamentNumber}回 争覇戦 日程表`;
+    document.getElementById('topMemberCountLabel').textContent = `名簿: ${appState.members.length}名`;
+    document.getElementById('tournamentNumSelect').value = appState.tournamentNumber;
+    document.getElementById('exportJsonNumLabel').textContent = appState.tournamentNumber;
+    document.getElementById('rosterTextarea').value = appState.members.join('\n');
+
+    renderTopMatches();
+    renderFallbackMatchSelect();
+    if (document.getElementById('view-match').classList.contains('active')) {
+      renderMatchView(activeMatchId);
+    }
+  }
+
+  function navigateTo(viewName) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+    document.getElementById(`view-${viewName}`).classList.add('active');
+    if (viewName === 'top') renderTopMatches();
+    if (viewName === 'match') renderMatchView(activeMatchId);
+  }
+
+  function setAppMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnModeAttendance').classList.toggle('active', mode === 'attendance');
+    document.getElementById('btnModeAdmin').classList.toggle('active', mode === 'admin');
+    if (document.getElementById('view-match').classList.contains('active')) {
+      renderMatchView(activeMatchId);
+    }
+  }
+
+  function switchAdminSubtab(sub) {
+    currentAdminSubtab = sub;
+    document.getElementById('tabAttackBtn').classList.toggle('active', sub === 'attack');
+    document.getElementById('tabDefenseBtn').classList.toggle('active', sub === 'defense');
+    renderMatchView(activeMatchId);
+  }
+
+  function renderTopMatches() {
+    const container = document.getElementById('matchListContainer');
+    container.innerHTML = '';
+    appState.matches.forEach(m => {
+      const d1 = m.firstHalf.start.slice(5, 10);
+      const d2 = m.secondHalf.end.slice(8, 10);
+      const vsText = m.opponentAlliance ? `vs ${m.opponentAlliance}` : 'vs 対戦相手未登録（タップで入力）';
+      const card = document.createElement('div');
+      card.className = 'match-card';
+      card.innerHTML = `
+        <div class="match-card-top">
+          <span class="match-stage">${escapeHtml(m.stage)}</span>
+          <span class="match-date">${escapeHtml(d1)} 12:00 〜 ${escapeHtml(d2)} 13:59</span>
+        </div>
+        <div class="match-card-bottom">
+          <div class="vs-alliance" onclick="promptOpponentName(${m.matchId})">${escapeHtml(vsText)}</div>
+          <button class="open-match-btn" onclick="openMatchDetail(${m.matchId})">前半・後半一覧 ▶</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function promptOpponentName(matchId) {
+    const m = appState.matches.find(x => x.matchId === matchId);
+    if (!m) return;
+    const name = prompt(`${m.stage} の対戦相手同盟名を入力してください:`, m.opponentAlliance || '');
+    if (name !== null) {
+      m.opponentAlliance = name.trim();
+      saveState();
+      renderTopMatches();
+    }
+  }
+
+  function openMatchDetail(matchId) {
+    activeMatchId = matchId;
+    navigateTo('match');
+  }
+
+  function renderMatchView(matchId) {
+    const m = appState.matches.find(x => x.matchId === matchId);
+    if (!m) return;
+
+    const vs = m.opponentAlliance ? `vs ${m.opponentAlliance}` : 'vs 未設定';
+    document.getElementById('matchViewTitle').textContent = `${m.stage} ${vs}`;
+    document.getElementById('matchViewDate').textContent = `${m.firstHalf.start.slice(5, 10)}〜${m.secondHalf.end.slice(8, 10)}`;
+
+    const isAdmin = currentMode === 'admin';
+    document.getElementById('adminSubtabs').style.display = isAdmin ? 'flex' : 'none';
+    document.getElementById('attendanceCopyBox').style.display = isAdmin ? 'none' : 'block';
+
+    const thead = document.getElementById('rosterThead');
+    if (!isAdmin) {
+      thead.innerHTML = `<div>名前</div><div>前半 (12:00~)</div><div>後半 (00:00~)</div>`;
+    } else if (currentAdminSubtab === 'attack') {
+      thead.innerHTML = `<div>名前</div><div>前半 (旗/相手)</div><div>後半 (旗/相手)</div>`;
+    } else {
+      thead.innerHTML = `<div>名前</div><div>前半 (被弾/相手)</div><div>後半 (被弾/相手)</div>`;
+    }
+
+    const tbody = document.getElementById('rosterTbody');
+    tbody.innerHTML = '';
+
+    let att1 = 0, att2 = 0;
+    let atkFlagsTotal = 0, defFlagsTotal = 0;
+
+    appState.members.forEach(member => {
+      const r1 = m.firstHalf.records[member] || { attended: false, atkFlags: 0, atkDiff: 'None', atkOpp: '', defFlags: 0, defDiff: 'None', defOpp: '' };
+      const r2 = m.secondHalf.records[member] || { attended: false, atkFlags: 0, atkDiff: 'None', atkOpp: '', defFlags: 0, defDiff: 'None', defOpp: '' };
+
+      if (r1.attended) att1++;
+      if (r2.attended) att2++;
+      atkFlagsTotal += (Number(r1.atkFlags) || 0) + (Number(r2.atkFlags) || 0);
+      defFlagsTotal += (Number(r1.defFlags) || 0) + (Number(r2.defFlags) || 0);
+
+      const row = document.createElement('div');
+      row.className = 'roster-row';
+
+      let col1Html = '', col2Html = '';
+      if (!isAdmin) {
+        col1Html = r1.attended ? '⭕️' : '❌';
+        col2Html = r2.attended ? '⭕️' : '❌';
+      } else if (currentAdminSubtab === 'attack') {
+        col1Html = formatAdminCell(r1.attended, r1.atkFlags, r1.atkOpp, r1.atkDiff, false);
+        col2Html = formatAdminCell(r2.attended, r2.atkFlags, r2.atkOpp, r2.atkDiff, false);
+      } else {
+        col1Html = formatAdminCell(r1.defFlags > 0 || r1.defOpp, r1.defFlags, r1.defOpp, r1.defDiff, true);
+        col2Html = formatAdminCell(r2.defFlags > 0 || r2.defOpp, r2.defFlags, r2.defOpp, r2.defDiff, true);
+      }
+
+      row.innerHTML = `
+        <div class="cell-name">${escapeHtml(member)}</div>
+        <div class="cell-val" onclick="handleCellTap('${escapeJs(member)}', 'firstHalf')">${col1Html}</div>
+        <div class="cell-val" onclick="handleCellTap('${escapeJs(member)}', 'secondHalf')">${col2Html}</div>
+      `;
+      tbody.appendChild(row);
+    });
+
+    const totalMem = appState.members.length;
+    if (!isAdmin) {
+      document.getElementById('matchSummaryStrip').textContent = `出席状況：前半 ${att1}/${totalMem}名 ｜ 後半 ${att2}/${totalMem}名`;
+    } else if (currentAdminSubtab === 'attack') {
+      document.getElementById('matchSummaryStrip').textContent = `合計獲得旗：${atkFlagsTotal}本 ｜ 稼働：前半${att1}名 / 後半${att2}名`;
+    } else {
+      document.getElementById('matchSummaryStrip').textContent = `合計被弾旗：${defFlagsTotal}本（防衛ログ集計）`;
+    }
+  }
+
+  function formatAdminCell(active, flags, opp, diff, isDef) {
+    if (!active && !opp && Number(flags) === 0) {
+      return `<span class="diff-None">${isDef ? '被0' : '🚩0 未稼働'}</span>`;
+    }
+    const dClass = `diff-${diff || 'Normal'}`;
+    const dShort = diff && diff !== 'None' ? `[${diff[0]}]` : '';
+    const shortOpp = opp ? escapeHtml(opp.slice(0, 4)) : '';
+    const prefix = isDef ? `被${flags}` : `🚩${flags}`;
+    return `<span class="${dClass}">${prefix} ${shortOpp}${dShort}</span>`;
+  }
+
+  function handleCellTap(member, halfKey) {
+    const m = appState.matches.find(x => x.matchId === activeMatchId);
+    if (!m) return;
+    if (!m[halfKey].records[member]) {
+      m[halfKey].records[member] = { attended: false, atkFlags: 0, atkDiff: 'None', atkOpp: '', defFlags: 0, defDiff: 'None', defOpp: '' };
+    }
+    const rec = m[halfKey].records[member];
+
+    if (currentMode === 'attendance') {
+      rec.attended = !rec.attended;
+      if (rec.attended && rec.atkDiff === 'None') {
+        rec.atkDiff = 'Hard';
+        rec.atkFlags = 3;
+      } else if (!rec.attended) {
+        rec.atkDiff = 'None';
+        rec.atkFlags = 0;
+      }
+      saveState();
+      renderMatchView(activeMatchId);
+    } else {
+      editingTarget = { member, halfKey };
+      const isDef = currentAdminSubtab === 'defense';
+      document.getElementById('editCellTitle').textContent = `${member}（${halfKey === 'firstHalf' ? '前半' : '後半'}・${isDef ? '防衛' : '攻撃'}）`;
+      document.getElementById('editAttSelect').value = String(rec.attended);
+      document.getElementById('editFlagsSelect').value = String(isDef ? rec.defFlags : rec.atkFlags);
+      document.getElementById('editDiffSelect').value = (isDef ? rec.defDiff : rec.atkDiff) || 'None';
+      document.getElementById('editOppInput').value = (isDef ? rec.defOpp : rec.atkOpp) || '';
+      document.getElementById('editCellModal').classList.add('open');
+    }
+  }
+
+  function saveCellEdit() {
+    if (!editingTarget) return;
+    const { member, halfKey } = editingTarget;
+    const m = appState.matches.find(x => x.matchId === activeMatchId);
+    if (!m) return;
+    const rec = m[halfKey].records[member];
+    const isDef = currentAdminSubtab === 'defense';
+
+    rec.attended = document.getElementById('editAttSelect').value === 'true';
+    const flags = Number(document.getElementById('editFlagsSelect').value);
+    const diff = document.getElementById('editDiffSelect').value;
+    const opp = document.getElementById('editOppInput').value.trim();
+
+    if (isDef) {
+      rec.defFlags = flags;
+      rec.defDiff = diff;
+      rec.defOpp = opp;
+    } else {
+      rec.atkFlags = flags;
+      rec.atkDiff = diff;
+      rec.atkOpp = opp;
+    }
+    saveState();
+    closeModal('editCellModal');
+    renderMatchView(activeMatchId);
+  }
+
+  function copyInactive(type) {
+    const m = appState.matches.find(x => x.matchId === activeMatchId);
+    if (!m) return;
+
+    let outText = '';
+    if (type === 'first') {
+      const list = appState.members.filter(mem => !(m.firstHalf.records[mem]?.attended));
+      outText = list.length ? `前半未稼働 ${list.map(n => `・${n}`).join(' ')}` : '前半未稼働 なし';
+    } else if (type === 'second') {
+      const list = appState.members.filter(mem => !(m.secondHalf.records[mem]?.attended));
+      outText = list.length ? `後半未稼働 ${list.map(n => `・${n}`).join(' ')}` : '後半未稼働 なし';
+    } else {
+      const both = [];
+      const single = [];
+      appState.members.forEach(mem => {
+        const f = !(m.firstHalf.records[mem]?.attended);
+        const s = !(m.secondHalf.records[mem]?.attended);
+        if (f && s) both.push(`・${mem}×2`);
+        else if (f || s) single.push(`・${mem}`);
+      });
+      const merged = [...both, ...single];
+      outText = merged.length ? `未稼働 ${merged.join(' ')}` : '未稼働 なし';
+    }
+
+    navigator.clipboard.writeText(outText).then(() => {
+      showToast(`コピー完了: ${outText}`);
+    });
+  }
+
+  function changeTournamentNumber(val) {
+    appState.tournamentNumber = Number(val);
+    saveState();
+    syncUI();
+  }
+
+  function saveRosterFromTextarea() {
+    const lines = document.getElementById('rosterTextarea').value
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
+    appState.members = lines;
+    saveState();
+    syncUI();
+    showToast(`名簿（${lines.length}名）を保存しました`);
+  }
+
+  function saveGeminiKey(val) {
+    localStorage.setItem(API_KEY_STORAGE, val.trim());
+    showToast(val.trim() ? 'Gemini APIキーを保存しました' : 'ブラウザOCRモードに設定しました');
+  }
+
+  // ===== OCRワーカー & 画像切り抜き・前処理ユーティリティ =====
+
+  async function getOcrWorker(psm = '6') {
+    if (!sharedOcrWorker) {
+      sharedOcrWorker = await Tesseract.createWorker('jpn+eng');
+    }
+    await sharedOcrWorker.setParameters({
+      tessedit_pageseg_mode: psm
+    });
+    return sharedOcrWorker;
+  }
+
+  async function recognizeCanvas(canvas, psm = '6') {
+    const worker = await getOcrWorker(psm);
+    const ret = await worker.recognize(canvas);
+    return (ret.data.text || '').trim();
+  }
+
+  // 画像中央・高さH基準の矩形をクロップ＆前処理してCanvasを返す
+  function cropCenteredRect(img, dxStartH, yTopRatio, dxWidthH, hRatio, options = {}) {
+    const W = img.width;
+    const H = img.height;
+    const cx = W / 2;
+
+    const sx = Math.max(0, Math.floor(cx + dxStartH * H));
+    const sy = Math.max(0, Math.floor(yTopRatio * H));
+    const sw = Math.min(W - sx, Math.max(1, Math.floor(dxWidthH * H)));
+    const sh = Math.min(H - sy, Math.max(1, Math.floor(hRatio * H)));
+
+    const scale = options.scale || 2.5;
+    const pad = options.pad || 8;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.floor(sw * scale + pad * 2));
+    canvas.height = Math.max(1, Math.floor(sh * scale + pad * 2));
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, sx, sy, sw, sh, pad, pad, Math.floor(sw * scale), Math.floor(sh * scale));
+
+    if (options.preprocess !== 'none') {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      const invert = Boolean(options.invert);
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        let v;
+        if (invert) {
+          // 暗背景・白文字を白背景・黒文字に変換
+          v = 255 - Math.min(255, Math.max(0, (lum - 105) * 2.4));
+        } else {
+          // 白背景・黒文字を強調
+          v = Math.min(255, Math.max(0, (lum - 75) * 1.9));
+        }
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+    return canvas;
+  }
+
+  function getRectBrightness(img, dxStartH, yTopRatio, dxWidthH, hRatio) {
+    const W = img.width;
+    const H = img.height;
+    const cx = W / 2;
+    const sx = Math.max(0, Math.floor(cx + dxStartH * H));
+    const sy = Math.max(0, Math.floor(yTopRatio * H));
+    const sw = Math.min(W - sx, Math.max(1, Math.floor(dxWidthH * H)));
+    const sh = Math.min(H - sy, Math.max(1, Math.floor(hRatio * H)));
+
+    const c = document.createElement('canvas');
+    c.width = sw;
+    c.height = sh;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    const data = ctx.getImageData(0, 0, sw, sh).data;
+    let sum = 0;
+    const count = sw * sh;
+    for (let i = 0; i < data.length; i += 4) {
+      sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    }
+    return count ? sum / count : 0;
+  }
+
+  // 金色旗のピクセル解析（攻撃側左／防衛側右の勝利旗 0〜3本）
+  function detectGoldFlagsInRect(img, dxStartH, yTopRatio, dxWidthH, hRatio, difficulty) {
+    const W = img.width;
+    const H = img.height;
+    const cx = W / 2;
+    const sx = Math.max(0, Math.floor(cx + dxStartH * H));
+    const sy = Math.max(0, Math.floor(yTopRatio * H));
+    const sw = Math.min(W - sx, Math.max(1, Math.floor(dxWidthH * H)));
+    const sh = Math.min(H - sy, Math.max(1, Math.floor(hRatio * H)));
+
+    const c = document.createElement('canvas');
+    c.width = sw;
+    c.height = sh;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    const d = ctx.getImageData(0, 0, sw, sh).data;
+
+    let goldTotal = 0;
+    const colGoldCounts = new Array(sw).fill(0);
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        const idx = (y * sw + x) * 4;
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (r > 160 && g > 115 && b < 120 && (r - b) > 60 && (g - b) > 30) {
+          goldTotal++;
+          colGoldCounts[x]++;
+        }
+      }
+    }
+
+    const totalArea = sw * sh;
+    if (!totalArea || (goldTotal / totalArea) < 0.008) {
+      return 0;
+    }
+
+    // 縦方向に一定以上の金色を含む列の連続クラスタ数をカウント
+    const colThreshold = Math.max(2, Math.floor(sh * 0.14));
+    let clusters = 0;
+    let inCluster = false;
+    let gap = 0;
+    for (let x = 0; x < sw; x++) {
+      if (colGoldCounts[x] >= colThreshold) {
+        if (!inCluster) {
+          clusters++;
+          inCluster = true;
+        }
+        gap = 0;
+      } else if (inCluster) {
+        gap++;
+        if (gap > Math.max(2, Math.floor(sw * 0.015))) {
+          inCluster = false;
+        }
+      }
+    }
+
+    const expectedByDiff = difficulty === 'Hard' ? 3 : (difficulty === 'Easy' ? 1 : 2);
+    if (clusters >= 1 && clusters <= 3) {
+      // 勝利時は難易度規定の旗本数が立つ仕様のため、潰れ・割れを難易度と照合して補正
+      if (clusters === 1 && expectedByDiff > 1 && (goldTotal / totalArea) > 0.04) {
+        return expectedByDiff;
+      }
+      return Math.min(3, clusters);
+    }
+    return expectedByDiff;
+  }
+
+  // ===== スケジュール画像解析（12:00〜13:59の本番期間のみ日付昇順抽出） =====
+
+  async function handleScheduleUpload(event) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+    showToast('スケジュール画像を解析中...');
+
+    let allText = '';
+    for (const file of files) {
+      const img = await loadImageFromFile(file);
+      const canvas = cropCenteredRect(img, -0.72, 0.11, 1.44, 0.78, { scale: 2.2, invert: true });
+      const txt = await recognizeCanvas(canvas, '6');
+      allText += '\n' + txt;
+    }
+
+    const periodRegex = /(20\d{2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s+(\d{1,2})\s*[:;.]\s*(\d{2})\s*[~〜\-～ー]\s*(20\d{2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s+(\d{1,2})\s*[:;.]\s*(\d{2})/g;
+    const rawMatches = [...allText.matchAll(periodRegex)];
+
+    const battleMap = new Map();
+    rawMatches.forEach(m => {
+      const sh = Number(m[4]);
+      const eh = Number(m[9]);
+      // 戦闘期間（12:00〜13:59）のみを抽出し、マッチング・準備・休戦・投票期間を除外
+      if (sh === 12 && eh === 13) {
+        const y1 = m[1], mo1 = m[2].padStart(2, '0'), d1 = m[3].padStart(2, '0');
+        const y2 = m[6], mo2 = m[7].padStart(2, '0'), d2 = m[8].padStart(2, '0');
+        const key = `${y1}/${mo1}/${d1}`;
+        battleMap.set(key, {
+          sortKey: `${y1}${mo1}${d1}`,
+          ym: `${y1}-${mo1}`,
+          startDate: `${y1}/${mo1}/${d1}`,
+          endDate: `${y2}/${mo2}/${d2}`
+        });
+      }
+    });
+
+    // 日付の若い順（昇順）にソート：若い3つが選抜戦1〜3、後の3つが本戦1〜3
+    const sortedBattles = Array.from(battleMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+
+    if (sortedBattles.length >= 2) {
+      const firstMonth = sortedBattles[0].ym;
+      if (appState.month && appState.month !== firstMonth) {
+        appState.tournamentNumber += 1;
+      }
+      appState.month = firstMonth;
+
+      for (let i = 0; i < 6 && i < sortedBattles.length; i++) {
+        const b = sortedBattles[i];
+        if (appState.matches[i]) {
+          appState.matches[i].firstHalf.start = `${b.startDate} 12:00:00`;
+          appState.matches[i].firstHalf.end = `${b.startDate} 23:59:59`;
+          appState.matches[i].secondHalf.start = `${b.endDate} 00:00:00`;
+          appState.matches[i].secondHalf.end = `${b.endDate} 13:59:59`;
+        }
+      }
+      saveState();
+      syncUI();
+      showToast(`第${appState.tournamentNumber}回の日程（${Math.min(6, sortedBattles.length)}戦分）を自動生成しました`);
+    } else {
+      showToast('本番日程（12:00〜13:59）の抽出に失敗しました。画像を確認してください');
+    }
+    event.target.value = '';
+  }
+
+  function exportScheduleJson() {
+    const outObj = {
+      tournamentNumber: appState.tournamentNumber,
+      title: `第${appState.tournamentNumber}回 争覇戦`,
+      month: appState.month,
+      matches: appState.matches.map(m => ({
+        matchId: m.matchId,
+        stage: m.stage,
+        opponentAlliance: "",
+        firstHalf: { start: m.firstHalf.start, end: m.firstHalf.end },
+        secondHalf: { start: m.secondHalf.start, end: m.secondHalf.end }
+      }))
+    };
+    downloadJsonFile(outObj, `${appState.tournamentNumber}.json`);
+  }
+
+  // ===== 名簿画像解析（同盟詳細4カードの名前枠を切り抜き抽出） =====
+
+  async function handleRosterImageUpload(event) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+    showToast('名簿画像を読み取り中...');
+
+    const cardNameTops = [0.142, 0.332, 0.522, 0.712];
+    const extracted = [];
+
+    for (const f of files) {
+      const img = await loadImageFromFile(f);
+      let foundInCards = 0;
+
+      for (const topY of cardNameTops) {
+        const canvas = cropCenteredRect(img, -0.41, topY, 0.72, 0.058, { scale: 2.8, invert: false });
+        const raw = await recognizeCanvas(canvas, '7');
+        const cleaned = cleanOcrPlayerName(raw);
+        if (cleaned && !isRosterNoise(cleaned)) {
+          extracted.push(cleaned);
+          foundInCards++;
+        }
+      }
+
+      // カード位置で取れなかった別レイアウト時のフォールバック
+      if (foundInCards === 0) {
+        const fullCanvas = cropCenteredRect(img, -0.60, 0.10, 1.20, 0.80, { scale: 2.0, invert: false });
+        const txt = await recognizeCanvas(fullCanvas, '6');
+        txt.split(/\r?\n/).forEach(line => {
+          const c = cleanOcrPlayerName(line);
+          if (c && c.length <= 16 && !isRosterNoise(c)) {
+            extracted.push(c);
+          }
+        });
+      }
+    }
+
+    const uniqueNames = [...new Set(extracted)].slice(0, 20);
+    if (uniqueNames.length > 0) {
+      document.getElementById('rosterTextarea').value = uniqueNames.join('\n');
+      showToast(`名簿候補を${uniqueNames.length}名抽出しました。内容を確認して「名簿を更新・保存」を押してください`);
+    } else {
+      showToast('名簿を読み取れませんでした。画像を確認してください');
+    }
+    event.target.value = '';
+  }
+
+  function cleanOcrPlayerName(raw) {
+    return (raw || '')
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/\s+/g, '')
+      .replace(/^[•・|:：\.\-]+/, '')
+      .trim();
+  }
+
+  function isRosterNoise(str) {
+    return /^(総戦力|最終ログイン|累計同盟|同盟詳細|皆との絆|想いを紡ぐ者|脱退|自分|盟主|副盟主|W\d+|\d[\d,]*|[\d]+時間|[\d]+分|[\d]+日)$/.test(str)
+      || str.includes('総戦力') || str.includes('最終ログイン') || str.includes('累計同盟');
+  }
+
+  // ===== スクショ一括登録（対戦トップ・攻撃ログ・防衛ログ） =====
+
+  function openScanModal() {
+    renderFallbackMatchSelect();
+    document.getElementById('ocrPreviewList').innerHTML = '';
+    document.getElementById('confirmLogsBtn').style.display = 'none';
+    document.getElementById('ocrProgressWrap').style.display = 'none';
+    pendingParsedLogs = [];
+    document.getElementById('scanModal').classList.add('open');
+  }
+
+  function renderFallbackMatchSelect() {
+    const sel = document.getElementById('fallbackMatchSelect');
+    sel.innerHTML = '';
+    appState.matches.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.matchId;
+      opt.textContent = `${m.stage} (${m.opponentAlliance || '未設定'})`;
+      sel.appendChild(opt);
+    });
+    sel.value = activeMatchId;
+  }
+
+  async function processBattleScreenshots(event) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+
+    const progWrap = document.getElementById('ocrProgressWrap');
+    const progText = document.getElementById('ocrProgressText');
+    const progBar = document.getElementById('ocrProgressBar');
+    progWrap.style.display = 'block';
+    pendingParsedLogs = [];
+
+    const apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
+
+    for (let i = 0; i < files.length; i++) {
+      progText.textContent = `現在 ${i + 1} / ${files.length} 枚目を解析中...`;
+      progBar.style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
+
+      const parsedItems = apiKey
+        ? await parseWithGeminiVision(files[i], apiKey)
+        : await parseWithBrowserOcr(files[i]);
+
+      parsedItems.forEach(item => {
+        if (item.type === 'opponent') {
+          const dupOpp = pendingParsedLogs.some(p => p.type === 'opponent' && p.matchId === item.matchId);
+          if (!dupOpp && item.opponentAlliance) pendingParsedLogs.push(item);
+        } else {
+          const dupLog = item.timestamp && (
+            appState.recordedTimestamps.includes(item.timestamp) ||
+            pendingParsedLogs.some(p => p.type !== 'opponent' && p.timestamp === item.timestamp)
+          );
+          if (!dupLog) pendingParsedLogs.push(item);
+        }
+      });
+    }
+
+    progText.textContent = `全 ${files.length} 枚の解析が完了しました。内容を確認してください。`;
+    renderParsedPreview();
+    event.target.value = '';
+  }
+
+  async function parseWithBrowserOcr(file) {
+    const img = await loadImageFromFile(file);
+    const items = [];
+    const fallbackMatchId = Number(document.getElementById('fallbackMatchSelect').value);
+
+    // 1. ログ画面かどうかを「タブ明暗差」＋「1段目タイムスタンプ」で判定
+    const leftTabLum = getRectBrightness(img, -0.19, 0.105, 0.16, 0.032);
+    const rightTabLum = getRectBrightness(img, 0.03, 0.105, 0.16, 0.032);
+    const tabDiff = Math.abs(leftTabLum - rightTabLum);
+
+    const row1TsCanvas = cropCenteredRect(img, -0.15, 0.326, 0.30, 0.046, { scale: 2.8, invert: true });
+    const row1TsText = await recognizeCanvas(row1TsCanvas, '7');
+    const isLogScreen = tabDiff > 35 || /20\d{2}\s*[\/\-]\s*\d{1,2}\s*[\/\-]\s*\d{1,2}/.test(row1TsText);
+
+    if (isLogScreen) {
+      let logType = leftTabLum >= rightTabLum ? 'attack' : 'defense';
+      if (tabDiff <= 35) {
+        const hdrCanvas = cropCenteredRect(img, -0.22, 0.095, 0.44, 0.050, { scale: 2.2, invert: true });
+        const hdrTxt = await recognizeCanvas(hdrCanvas, '7');
+        if (hdrTxt.includes('防衛')) logType = 'defense';
+      }
+
+      // 戦闘ログ上部右側の相手同盟名も取得（未設定時のみ登録提案）
+      const oppHdrCanvas = cropCenteredRect(img, 0.12, 0.162, 0.44, 0.042, { scale: 2.5, invert: true });
+      const oppAllianceName = cleanOcrPlayerName(await recognizeCanvas(oppHdrCanvas, '7'));
+
+      const rowTops = [0.222, 0.402, 0.582];
+      let detectedMatchIdForHeader = fallbackMatchId;
+
+      for (let r = 0; r < rowTops.length; r++) {
+        const yTop = rowTops[r];
+        const tsText = r === 0
+          ? row1TsText
+          : await recognizeCanvas(cropCenteredRect(img, -0.15, yTop + 0.104, 0.30, 0.046, { scale: 2.8, invert: true }), '7');
+
+        const tsMatch = tsText.match(/(20\d{2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s+(\d{1,2})\s*[:;.]\s*(\d{2})\s*[:;.]\s*(\d{2})/);
+        if (!tsMatch) continue;
+
+        const ts = `${tsMatch[1]}/${tsMatch[2].padStart(2, '0')}/${tsMatch[3].padStart(2, '0')} ${tsMatch[4].padStart(2, '0')}:${tsMatch[5]}:${tsMatch[6]}`;
+        if (appState.recordedTimestamps.includes(ts)) continue;
+
+        const det = detectMatchAndHalfByTimestamp(ts, fallbackMatchId);
+        detectedMatchIdForHeader = det.matchId;
+
+        // 難易度（中央上部）
+        const diffCanvas = cropCenteredRect(img, -0.095, yTop + 0.018, 0.19, 0.048, { scale: 2.8, invert: true });
+        const diffText = await recognizeCanvas(diffCanvas, '7');
+        const diff = /Hard|Hord|Herd/i.test(diffText) ? 'Hard' : (/Easy|Eosy/i.test(diffText) ? 'Easy' : 'Normal');
+
+        // 旗（攻撃＝左側、防衛＝右側）
+        const flags = logType === 'attack'
+          ? detectGoldFlagsInRect(img, -0.62, yTop + 0.062, 0.21, 0.072, diff)
+          : detectGoldFlagsInRect(img, 0.41, yTop + 0.062, 0.21, 0.072, diff);
+
+        // 左プレイヤー名（自同盟メンバー）
+        const leftNameCanvas = cropCenteredRect(img, -0.67, yTop + 0.012, 0.325, 0.044, { scale: 2.8, invert: true });
+        const leftRaw = cleanOcrPlayerName(await recognizeCanvas(leftNameCanvas, '7'));
+        const matchedMember = matchMemberName(leftRaw);
+
+        // 右プレイヤー名（相手）
+        const rightNameCanvas = cropCenteredRect(img, 0.345, yTop + 0.012, 0.325, 0.044, { scale: 2.8, invert: true });
+        const rightRaw = cleanOcrPlayerName(await recognizeCanvas(rightNameCanvas, '7'));
+
+        items.push({
+          type: logType,
+          matchId: det.matchId,
+          halfKey: det.halfKey,
+          timestamp: ts,
+          member: matchedMember,
+          opponentPlayer: rightRaw || '相手プレイヤー',
+          difficulty: diff,
+          flags
+        });
+      }
+
+      const targetMatch = appState.matches.find(x => x.matchId === detectedMatchIdForHeader);
+      if (oppAllianceName && targetMatch && !targetMatch.opponentAlliance) {
+        items.unshift({
+          type: 'opponent',
+          matchId: detectedMatchIdForHeader,
+          opponentAlliance: oppAllianceName
+        });
+      }
+      return items;
+    }
+
+    // 2. 対戦トップ画面の解析（中央上部 MM/DD ＋ 右帯の相手同盟名）
+    const topDateCanvas = cropCenteredRect(img, -0.28, 0.142, 0.56, 0.056, { scale: 2.6, invert: true });
+    const topDateText = await recognizeCanvas(topDateCanvas, '7');
+    const detectedMatchId = detectMatchByShortDate(topDateText, fallbackMatchId);
+
+    const vsRightCanvas = cropCenteredRect(img, 0.15, 0.560, 0.62, 0.075, { scale: 2.6, invert: true });
+    const oppAlliance = cleanOcrPlayerName(await recognizeCanvas(vsRightCanvas, '7'));
+
+    if (oppAlliance) {
+      items.push({
+        type: 'opponent',
+        matchId: detectedMatchId,
+        opponentAlliance
+      });
+    }
+    return items;
+  }
+
+  async function parseWithGeminiVision(file, apiKey) {
+    try {
+      const base64 = await fileToBase64(file);
+      const prompt = `この画像はスマホゲーム『地獄楽 パラダイスバトル』の画面です。
+1. 対戦トップ画面の場合は、上部中央の開始日付(MM/DD)と右側の相手同盟名を読み取り、[{"type":"opponent","opponentAlliance":"相手同盟名","date":"MM/DD"}] をJSON配列で返してください。
+2. 戦闘ログ画面の場合は、上部タブ（攻撃ログか防衛ログ）と表示されている各段（最大3段）を読み取り、以下の形式のJSON配列のみを返してください。左右は常に「左＝自同盟、右＝相手同盟」です。攻撃ログは左の旗数、防衛ログは右の旗数（Hard勝利=3, Normal勝利=2, Easy勝利=1, 敗北=0）をflagsに入れてください。
+[{"type":"attackまたはdefense","timestamp":"YYYY/MM/DD HH:MM:SS","member":"左プレイヤー名","opponentPlayer":"右プレイヤー名","difficulty":"HardまたはNormalまたはEasy","flags":0から3の整数}]`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: file.type || 'image/jpeg', data: base64.split(',')[1] } }
+            ]
+          }]
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const cleaned = raw.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      const fallbackMatchId = Number(document.getElementById('fallbackMatchSelect').value);
+
+      return parsed
+        .filter(item => !item.timestamp || !appState.recordedTimestamps.includes(item.timestamp))
+        .map(item => {
+          if (item.type === 'opponent') {
+            const detMatchId = detectMatchByShortDate(item.date || '', fallbackMatchId);
+            return { type: 'opponent', matchId: detMatchId, opponentAlliance: item.opponentAlliance || '' };
+          }
+          const det = detectMatchAndHalfByTimestamp(item.timestamp || '', fallbackMatchId);
+          return {
+            type: item.type === 'defense' ? 'defense' : 'attack',
+            matchId: det.matchId,
+            halfKey: det.halfKey,
+            timestamp: item.timestamp || '',
+            member: matchMemberName(item.member),
+            opponentPlayer: item.opponentPlayer || '',
+            difficulty: item.difficulty || 'Normal',
+            flags: Number(item.flags) || 0
+          };
+        });
+    } catch (e) {
+      return await parseWithBrowserOcr(file);
+    }
+  }
+
+  function detectMatchByShortDate(dateText, fallbackMatchId) {
+    const m = String(dateText).match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
+    if (!m) return fallbackMatchId;
+    const targetMd = `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}`;
+    const found = appState.matches.find(x => x.firstHalf.start.slice(5, 10) === targetMd);
+    return found ? found.matchId : fallbackMatchId;
+  }
+
+  function detectMatchAndHalfByTimestamp(ts, fallbackMatchId) {
+    let halfKey = 'firstHalf';
+    const timePart = ts.split(/\s+/)[1] || '12:00:00';
+    const hour = Number(timePart.split(':')[0]);
+    halfKey = (hour >= 0 && hour <= 13) ? 'secondHalf' : 'firstHalf';
+
+    let matchedId = fallbackMatchId;
+    const targetTime = new Date(ts.replace(/\//g, '-')).getTime();
+    if (!isNaN(targetTime)) {
+      for (const m of appState.matches) {
+        const s = new Date(m.firstHalf.start.replace(/\//g, '-')).getTime();
+        const e = new Date(m.secondHalf.end.replace(/\//g, '-')).getTime();
+        if (targetTime >= s && targetTime <= e) {
+          matchedId = m.matchId;
+          break;
+        }
+      }
+    }
+    return { matchId: matchedId, halfKey };
+  }
+
+  function normalizeForMatch(str) {
+    return String(str || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  }
+
+  function levenshtein(a, b) {
+    const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+    for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[a.length][b.length];
+  }
+
+  function matchMemberName(rawName) {
+    if (!rawName) return appState.members[0];
+    const normRaw = normalizeForMatch(rawName);
+    const exact = appState.members.find(m => normalizeForMatch(m) === normRaw);
+    if (exact) return exact;
+
+    const partial = appState.members.find(m => {
+      const nm = normalizeForMatch(m);
+      return nm.length >= 2 && (normRaw.includes(nm) || nm.includes(normRaw));
+    });
+    if (partial) return partial;
+
+    let bestMember = null;
+    let bestDist = Infinity;
+    for (const m of appState.members) {
+      const nm = normalizeForMatch(m);
+      const dist = levenshtein(normRaw, nm);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestMember = m;
+      }
+    }
+    if (bestMember && bestDist <= Math.max(2, Math.floor(normalizeForMatch(bestMember).length * 0.5))) {
+      return bestMember;
+    }
+    return appState.members[0];
+  }
+
+  function renderParsedPreview() {
+    const listEl = document.getElementById('ocrPreviewList');
+    listEl.innerHTML = '';
+
+    if (pendingParsedLogs.length === 0) {
+      listEl.innerHTML = '<div style="color:#aaa; text-align:center;">新規のログは見つかりませんでした（重複ログは自動除外されます）。</div>';
+      document.getElementById('confirmLogsBtn').style.display = 'none';
+      return;
+    }
+
+    pendingParsedLogs.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+
+      if (item.type === 'opponent') {
+        div.innerHTML = `
+          <div style="color:var(--gold); font-weight:bold;">🏰 対戦相手同盟の登録</div>
+          <div class="preview-row">
+            <select onchange="pendingParsedLogs[${idx}].matchId = Number(this.value)">
+              ${appState.matches.map(m => `<option value="${m.matchId}" ${m.matchId === item.matchId ? 'selected' : ''}>${escapeHtml(m.stage)}</option>`).join('')}
+            </select>
+            <input type="text" value="${escapeHtml(item.opponentAlliance)}" onchange="pendingParsedLogs[${idx}].opponentAlliance = this.value" />
+          </div>
+        `;
+      } else {
+        const badge = item.type === 'attack' ? '⚔️攻撃(出席対象)' : '🛡️防衛(被弾記録)';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; color:var(--gold-light); font-weight:bold;">
+            <span>${badge}</span>
+            <span style="font-size:10px; color:#aaa;">${escapeHtml(item.timestamp)}</span>
+          </div>
+          <div class="preview-row">
+            <select onchange="pendingParsedLogs[${idx}].matchId = Number(this.value)">
+              ${appState.matches.map(m => `<option value="${m.matchId}" ${m.matchId === item.matchId ? 'selected' : ''}>${escapeHtml(m.stage)}</option>`).join('')}
+            </select>
+            <select onchange="pendingParsedLogs[${idx}].halfKey = this.value">
+              <option value="firstHalf" ${item.halfKey === 'firstHalf' ? 'selected' : ''}>前半 (12:00~)</option>
+              <option value="secondHalf" ${item.halfKey === 'secondHalf' ? 'selected' : ''}>後半 (00:00~)</option>
+            </select>
+          </div>
+          <div class="preview-row">
+            <select onchange="pendingParsedLogs[${idx}].member = this.value">
+              ${appState.members.map(mem => `<option value="${escapeHtml(mem)}" ${mem === item.member ? 'selected' : ''}>${escapeHtml(mem)}</option>`).join('')}
+            </select>
+            <input type="text" value="${escapeHtml(item.opponentPlayer)}" placeholder="相手名" onchange="pendingParsedLogs[${idx}].opponentPlayer = this.value" />
+          </div>
+          <div class="preview-row">
+            <select onchange="pendingParsedLogs[${idx}].difficulty = this.value">
+              <option value="Hard" ${item.difficulty === 'Hard' ? 'selected' : ''}>Hard</option>
+              <option value="Normal" ${item.difficulty === 'Normal' ? 'selected' : ''}>Normal</option>
+              <option value="Easy" ${item.difficulty === 'Easy' ? 'selected' : ''}>Easy</option>
+            </select>
+            <select onchange="pendingParsedLogs[${idx}].flags = Number(this.value)">
+              <option value="3" ${item.flags === 3 ? 'selected' : ''}>旗 3本</option>
+              <option value="2" ${item.flags === 2 ? 'selected' : ''}>旗 2本</option>
+              <option value="1" ${item.flags === 1 ? 'selected' : ''}>旗 1本</option>
+              <option value="0" ${item.flags === 0 ? 'selected' : ''}>旗 0本(敗北)</option>
+            </select>
+          </div>
+        `;
+      }
+      listEl.appendChild(div);
+    });
+
+    document.getElementById('confirmLogsBtn').style.display = 'block';
+  }
+
+  function commitParsedLogs() {
+    pendingParsedLogs.forEach(item => {
+      const m = appState.matches.find(x => x.matchId === item.matchId);
+      if (!m) return;
+
+      if (item.type === 'opponent') {
+        m.opponentAlliance = item.opponentAlliance;
+      } else {
+        if (!m[item.halfKey].records[item.member]) {
+          m[item.halfKey].records[item.member] = { attended: false, atkFlags: 0, atkDiff: 'None', atkOpp: '', defFlags: 0, defDiff: 'None', defOpp: '' };
+        }
+        const rec = m[item.halfKey].records[item.member];
+        if (item.type === 'attack') {
+          rec.attended = true;
+          rec.atkFlags = item.flags;
+          rec.atkDiff = item.difficulty;
+          rec.atkOpp = item.opponentPlayer;
+        } else {
+          rec.defFlags = (Number(rec.defFlags) || 0) + item.flags;
+          rec.defDiff = item.difficulty;
+          rec.defOpp = item.opponentPlayer;
+        }
+        if (item.timestamp && !appState.recordedTimestamps.includes(item.timestamp)) {
+          appState.recordedTimestamps.push(item.timestamp);
+        }
+      }
+    });
+
+    saveState();
+    closeModal('scanModal');
+    syncUI();
+    showToast(`${pendingParsedLogs.length}件のデータを確定保存しました`);
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function downloadFullBackupJson() {
+    downloadJsonFile(appState, `第${appState.tournamentNumber}回争覇戦_全データ.json`);
+  }
+
+  function downloadJsonFile(obj, filename) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`${filename} を保存しました`);
+  }
+
+  function restoreFullBackupJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed.matches && parsed.members) {
+          appState = parsed;
+          saveState();
+          syncUI();
+          showToast('JSONファイルからデータを復元しました');
+        }
+      } catch (e) {
+        showToast('JSONファイルの形式が正しくありません');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  function copyBackupText() {
+    navigator.clipboard.writeText(JSON.stringify(appState)).then(() => {
+      showToast('バックアップ用テキストをコピーしました（メモ帳やLINEに貼付可）');
+    });
+  }
+
+  function openTextRestoreModal() {
+    document.getElementById('restoreTextArea').value = '';
+    document.getElementById('textRestoreModal').classList.add('open');
+  }
+
+  function executeTextRestore() {
+    try {
+      const parsed = JSON.parse(document.getElementById('restoreTextArea').value.trim());
+      if (parsed.matches && parsed.members) {
+        appState = parsed;
+        saveState();
+        syncUI();
+        closeModal('textRestoreModal');
+        showToast('テキストからデータを復元しました');
+      }
+    } catch (e) {
+      showToast('テキストが正しくありません');
+    }
+  }
+
+  function exportCurrentMatchCsv() {
+    const m = appState.matches.find(x => x.matchId === activeMatchId) || appState.matches[0];
+    let csv = '\uFEFF名前,前半出欠,前半獲得旗,前半相手,前半難易度,前半被弾旗,後半出欠,後半獲得旗,後半相手,後半難易度,後半被弾旗\n';
+    appState.members.forEach(mem => {
+      const r1 = m.firstHalf.records[mem] || {};
+      const r2 = m.secondHalf.records[mem] || {};
+      csv += `"${mem}",${r1.attended ? '○' : '×'},${r1.atkFlags || 0},"${r1.atkOpp || ''}",${r1.atkDiff || ''},${r1.defFlags || 0},${r2.attended ? '○' : '×'},${r2.atkFlags || 0},"${r2.atkOpp || ''}",${r2.atkDiff || ''},${r2.defFlags || 0}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `第${appState.tournamentNumber}回_${m.stage}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSVファイルを出力しました');
+  }
+
+  function openHelpModal() {
+    const title = document.getElementById('helpModalTitle');
+    const body = document.getElementById('helpModalContent');
+
+    if (currentMode === 'attendance') {
+      title.textContent = '❓ 使い方ガイド（出欠モード）';
+      body.innerHTML = `
+        <div><b>① 初期設定（初回のみ）</b><br>右上の「⚙️管理」から、同盟メンバー20名の名前を登録します。</div>
+        <div><b>② スクショを一括登録</b><br>右上の「📸登録」から、戦闘ログ（攻撃ログ・防衛ログ）のスクショをまとめて選びます。戦闘時刻から「前半（12:00〜23:59）」と「後半（00:00〜13:59）」へ自動で振り分けられます。</div>
+        <div><b>③ 未稼働メンバーへの声かけ</b><br>試合画面の下にある「前半」「後半」「全て」ボタンを押すと、ゲーム内チャットにそのまま貼れる横1行形式でコピーされます。</div>
+        <div style="color:var(--normal);"><b>⚠️ データ消去の注意</b><br>Safariの「履歴とWebサイトデータを消去」を行うと保存データが消えます。「⚙️管理」の「テキストコピー退避」でメモ帳等に控えておくと安心です。</div>
+      `;
+    } else {
+      title.textContent = '❓ 使い方ガイド（管理モード）';
+      body.innerHTML = `
+        <div><b>① 今期スケジュールJSONの作成（開催前）</b><br>「⚙️管理」左側の開催回数を選び、スケジュール画像2枚（選抜戦・本戦）をアップして「14.json 出力」を押します。</div>
+        <div><b>② 攻撃状況・防衛状況の切替</b><br>試合画面の「⚔️攻撃状況」「🛡️防衛状況」タブで、獲得旗・被弾旗・難易度（赤:Hard / 黄:Normal / 緑:Easy）を1画面で確認でき、セルをタップして手動修正も可能です。</div>
+        <div><b>③ 3段構えバックアップ＆CSV出力</b><br>ブラウザ自動保存に加え、JSONファイル保存、テキストコピー退避、スプレッドシート用CSV出力が「⚙️管理」から行えます。</div>
+      `;
+    }
+    document.getElementById('helpModal').classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toastMsg');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  }
+  function escapeJs(str) {
+    return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+</script>
+</body>
+</html>
