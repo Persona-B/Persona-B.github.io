@@ -168,10 +168,23 @@
   }
 
   .footer {
-    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
     font-size: 11px;
+    line-height: 1.65;
     color: #7c7c90;
     margin-top: 6px;
+  }
+  .footer-by {
+    flex-shrink: 0;
+  }
+  .footer-names {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
   }
 </style>
 </head>
@@ -190,7 +203,7 @@
     <nav class="menu-list">
       <a class="menu-card" href="p5r/">
         <div class="card-left">
-          <img src="p5r/image.jpg" alt="P5R" class="card-thumb" onerror="this.style.display='none'">
+          <img src="p5r/sum.jpg" alt="P5R" class="card-thumb" onerror="this.style.display='none'">
           <div class="card-info">
             <span class="card-badge">GAME GUIDE</span>
             <div class="card-title">PERSONA 5 R 攻略カレンダー</div>
@@ -224,7 +237,14 @@
       </a>
     </nav>
 
-    <footer class="footer">By Persona-B</footer>
+    <footer class="footer">
+      <div class="footer-by">By</div>
+      <div class="footer-names">
+        <div>Persona-B</div>
+        <div>くろ</div>
+        <div>山田浅ェ衛門玄霧</div>
+      </div>
+    </footer>
   </div>
 </body>
 </html>
