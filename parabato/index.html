@@ -2152,15 +2152,7 @@
   }
 
   function openHelpModal() {
-    const body = document.getElementById('helpModalContent');
-    body.innerHTML = `<div class="guide-card">
-      <div class="guide-card-title">📌 このアプリの全体フロー</div>
-      <div><b>① 初期設定（⚙️ 管理）</b><br>上から順に「今期スケジュール」→「メンバー名簿（20名）」を登録します。</div>
-      <div><b>② 戦闘ログ・対戦相手の一括登録（⚙️ 管理）</b><br>「📸 戦闘ログ・対戦相手スクショ登録」からスクショをまとめて選ぶと、攻撃・防衛・獲得旗・日時から「前半（12:00〜23:59）」「後半（00:00〜13:59）」へ自動振り分けされます。</div>
-      <div><b>③ 出欠モード ＆ 履歴モード（試合画面下部）</b><br>・<b>⭕️ 出欠モード</b>：前半/後半の○×確認と、ゲーム内チャット用「未稼働コピー」が使えます。<br>・<b>⚔️ 履歴モード</b>：攻撃（獲得旗）と防衛（被弾旗）の戦績確認およびセルタップでの手動修正ができます。</div>
-      <div><b>④ 過去回の閲覧（📅 過去回）</b><br>上部ヘッダーの「📅 過去回」から過去の開催回へ切り替えて戦績と当時の名簿を確認できます。</div>
-    </div>`;
-    document.getElementById('helpModal').classList.add('open');
+    document.getElementById('saveGuideModal').classList.add('open');
   }
 
   function forceReloadAppWithPopup() {

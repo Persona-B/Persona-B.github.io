@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今期スケジュールの登録について</title>
+<style>
+  /* 【画面全体の黒金和風テーマ設定】 */
+  body {
+    margin: 0;
+    padding: 16px;
+    background-color: #0f0d0a;
+    color: #f5ebd6;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    line-height: 1.6;
+  }
+
+  /* 【外枠デザイン】 */
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+    background-color: #181410;
+    border: 1px solid #b8963e;
+    border-radius: 6px;
+  }
+
+  /* 【見出しデザイン】 */
+  h1 {
+    margin: 0 0 16px 0;
+    padding-bottom: 8px;
+    font-size: 1.2rem;
+    color: #e6c36a;
+    border-bottom: 1px solid #b8963e;
+    text-align: center;
+  }
+
+  /* 【説明テキストデザイン】 */
+  p {
+    margin: 16px 0 8px 0;
+    font-size: 0.95rem;
+  }
+
+  /* 【単体画像デザイン】 */
+  .img-single {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto 12px auto;
+    border: 1px solid #b8963e;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  /* 【2枚横並び画像コンテナ】 */
+  .img-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  /* 【横並び縮小画像デザイン】 */
+  .img-row img {
+    width: calc(50% - 5px);
+    height: auto;
+    object-fit: cover;
+    border: 1px solid #b8963e;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  /* 【タップ案内テキスト】 */
+  .note {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #d4b872;
+    text-align: center;
+  }
+
+  /* 【拡大表示モーダル背景】 */
+  #lightbox {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  /* 【拡大表示画像】 */
+  #lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    border: 1px solid #e6c36a;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 【メインコンテンツ枠】 -->
+<div class="container">
+  <!-- 【タイトル】 -->
+  <h1>今期スケジュールの登録について</h1>
+
+  <!-- 【説明1と画像1】 -->
+  <p>ここをタップし、スケジュールを表示してください</p>
+  <img src="image/image1.jpg" alt="image1" class="img-single" onclick="openLightbox(this.src)">
+
+  <!-- 【説明2と横並び画像2・3】 -->
+  <p>3回の選抜と3回の本戦のスクショが必要です</p>
+  <div class="img-row">
+    <img src="image/image2.jpg" alt="image2" onclick="openLightbox(this.src)">
+    <img src="image/image3.jpg" alt="image3" onclick="openLightbox(this.src)">
+  </div>
+
+  <!-- 【拡大操作の案内】 -->
+  <p class="note">タップする事で画像を拡大してみる事ができます</p>
+</div>
+
+<!-- 【画像拡大表示用ポップアップ】 -->
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="拡大画像">
+</div>
+
+<script>
+  // 【画像を拡大表示する処理】
+  function openLightbox(src) {
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    lightboxImg.src = src;
+    lightbox.style.display = 'flex';
+  }
+
+  // 【拡大表示を閉じる処理】
+  function closeLightbox() {
+    document.getElementById('lightbox').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
