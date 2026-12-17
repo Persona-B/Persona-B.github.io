@@ -1402,6 +1402,7 @@
       document.getElementById('matchSummaryStrip').textContent = `合計被弾旗：${defFlagsTotal}本（防衛ログ集計）`;
     }
   }
+
   function formatAdminCell(active, flags, opp, diff, isDef) {
     if (!active && !opp && Number(flags) === 0) {
       return `<span class="diff-None">${isDef ? '被0' : '🚩0 未稼働'}</span>`;
