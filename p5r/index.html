@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PERSONA 5 R 攻略カレンダー</title>
+<link rel="apple-touch-icon" href="./sum.jpg">
+<link rel="icon" href="./sum.jpg">
 <style>
   :root {
     --bg: #0f0f12;
@@ -53,9 +55,17 @@
   }
   .brand-area {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
+    align-items: center;
+    gap: 7px;
     min-width: 0;
+  }
+  .brand-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
   }
   .brand-title {
     font-size: 15px;
@@ -133,6 +143,13 @@
   .month-card-btn:active { transform: scale(0.97); background: var(--red-soft); }
   .month-card-btn .m-num { font-size: 20px; font-weight: 900; }
   .month-card-btn .m-sub { font-size: 11px; color: var(--text-sub); }
+  .title-footer {
+    text-align: center;
+    font-size: 11.5px;
+    color: #7c7c90;
+    margin-top: 18px;
+    letter-spacing: 0.04em;
+  }
 
   .month-header-card {
     background: var(--surface);
@@ -352,6 +369,7 @@
 <div class="app">
   <header class="top-bar">
     <div class="brand-area">
+      <img src="./sum.jpg" alt="P5R" class="brand-thumb" onerror="this.style.display='none'">
       <div class="brand-title">PERSONA <span>5</span> R</div>
       <div id="headerMonth" class="current-month" style="display:none;"></div>
     </div>
@@ -1232,7 +1250,12 @@ function renderTitle() {
     grid.appendChild(btn);
   });
 
+  const credit = document.createElement('div');
+  credit.className = 'title-footer';
+  credit.textContent = 'By くろ';
+
   wrap.appendChild(grid);
+  wrap.appendChild(credit);
   mainPane.appendChild(wrap);
   mainPane.scrollTop = 0;
 }
