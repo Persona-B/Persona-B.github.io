@@ -1538,8 +1538,8 @@
     const count = imgs.length;
     const cols = count === 1 ? 1 : (count <= 4 ? 2 : 3);
     const rows = Math.ceil(count / cols);
-    const cellW = cols === 1 ? 1100 : (cols === 2 ? 900 : 760);
-    const gap = 10;
+    const cellW = cols === 1 ? 760 : (cols === 2 ? 640 : 540);
+    const gap = 8;
 
     const scaled = imgs.map(img => {
       const w = img.width || 1;
@@ -1565,7 +1565,7 @@
     const totalW = cols * cellW + (cols + 1) * gap;
     const totalH = rowHeights.reduce((a, b) => a + b, 0) + (rows + 1) * gap;
     const maxDim = Math.max(totalW, totalH);
-    const shrink = maxDim > 3800 ? 3800 / maxDim : 1;
+    const shrink = maxDim > 2200 ? 2200 / maxDim : 1;
 
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(totalW * shrink));
