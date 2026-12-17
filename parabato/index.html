@@ -1898,6 +1898,7 @@
   }
 
   function detectMatchByShortDate(dateText, fallbackMatchId) {
+
     const st = getActiveState();
     const m = String(dateText).match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
     if (!m) return fallbackMatchId;
