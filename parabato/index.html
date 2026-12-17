@@ -239,13 +239,20 @@
     .copyright-line {
       flex: 0 0 auto;
       margin-top: 5px;
-      text-align: center;
-      font-size: clamp(7px, 1.85vw, 10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(6.5px, 1.65vw, 9.5px);
       color: rgba(255, 255, 255, 0.5);
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
       letter-spacing: -0.02em;
+    }
+
+    .copyright-line span {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .match-view-header {
@@ -735,7 +742,10 @@
         <span style="font-size:11px; color:#aaa;" id="topMemberCountLabel">名簿: 20名</span>
       </div>
       <div class="match-list" id="matchListContainer"></div>
-      <div class="copyright-line">非公式個人ツール｜©賀来ゆうじ／集英社・ツインエンジン・MAPPA / © GOOD SMILE COMPANY</div>
+      <div class="copyright-line">
+        <span style="flex-shrink:0;">By 山田浅ェ衛門玄霧</span>
+        <span>©賀来ゆうじ／集英社・ツインエンジン・MAPPA / © GOOD SMILE COMPANY</span>
+      </div>
     </section>
 
     <section id="view-match" class="view-section">
