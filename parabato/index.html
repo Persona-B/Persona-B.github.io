@@ -775,7 +775,7 @@
       <div class="match-view-header">
         <button class="back-btn" onclick="navigateTo('top')">◀ 戻る</button>
         <span style="font-weight:bold; color:var(--gold-light);">⚙️ 管理設定・データ管理</span>
-        <span style="font-size:10px; color:#aaa;"><span id="appVersionLabel">v3.0</span> 自動保存</span>
+        <span style="font-size:10px; color:#aaa;"><span id="appVersionLabel">v3.1</span> 自動保存</span>
       </div>
 
       <div class="settings-scroll">
@@ -988,7 +988,7 @@
 <div class="toast" id="toastMsg">コピーしました</div>
 
 <script>
-  const APP_VERSION = 'v3.0';
+  const APP_VERSION = 'v3.1';
   const STORAGE_KEY = 'parabato_souhasen_v3';
   const GAS_RELAY_URL = [
     'https',
@@ -1055,9 +1055,31 @@
     return rootState.tournaments[key];
   }
 
+  function updateAppVersionLabel(ver) {
+    const el = document.getElementById('appVersionLabel');
+    if (el && ver) {
+      el.textContent = ver;
+    }
+  }
+
+  async function syncRemoteAppVersion() {
+    try {
+      const controller = new AbortController();
+      const timerId = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(GAS_RELAY_URL, { cache: 'no-store', signal: controller.signal });
+      clearTimeout(timerId);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json && json.ok && json.version) {
+        updateAppVersionLabel(json.version);
+      }
+    } catch (e) {}
+  }
+
   window.addEventListener('DOMContentLoaded', async () => {
     initTournamentSelect();
-    document.getElementById('appVersionLabel').textContent = APP_VERSION;
+    updateAppVersionLabel(APP_VERSION);
+    syncRemoteAppVersion();
 
     const localSaved = localStorage.getItem(STORAGE_KEY);
     if (localSaved) {
@@ -1230,6 +1252,7 @@
 
     if (viewName === 'top') renderTopMatches();
     if (viewName === 'match') renderMatchView(activeMatchId);
+    if (viewName === 'settings') syncRemoteAppVersion();
   }
 
   function setAppMode(mode) {
@@ -1596,6 +1619,7 @@
       });
       if (!res.ok) throw new Error(`通信エラー (${res.status})`);
       const json = await res.json();
+      if (json && json.version) updateAppVersionLabel(json.version);
       if (!json || !json.ok) throw new Error(json?.error || 'AI解析に失敗しました');
       return json.result;
     } catch (err) {
