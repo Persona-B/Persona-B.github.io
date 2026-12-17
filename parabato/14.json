@@ -1,0 +1,85 @@
+{
+  "tournamentNumber": 14,
+  "title": "第14回 争覇戦",
+  "month": "2026-12",
+  "matches": [
+    {
+      "matchId": 1,
+      "stage": "選抜戦1戦目",
+      "opponentAlliance": "",
+      "firstHalf": {
+        "start": "2026/12/14 12:00:00",
+        "end": "2026/12/14 23:59:59"
+      },
+      "secondHalf": {
+        "start": "2026/12/15 00:00:00",
+        "end": "2026/12/15 13:59:59"
+      }
+    },
+    {
+      "matchId": 2,
+      "stage": "選抜戦2戦目",
+      "opponentAlliance": "",
+      "firstHalf": {
+        "start": "2026/12/16 12:00:00",
+        "end": "2026/12/16 23:59:59"
+      },
+      "secondHalf": {
+        "start": "2026/12/17 00:00:00",
+        "end": "2026/12/17 13:59:59"
+      }
+    },
+    {
+      "matchId": 3,
+      "stage": "選抜戦3戦目",
+      "opponentAlliance": "",
+      "firstHalf": {
+        "start": "2026/12/18 12:00:00",
+        "end": "2026/12/18 23:59:59"
+      },
+      "secondHalf": {
+        "start": "2026/12/19 00:00:00",
+        "end": "2026/12/19 13:59:59"
+      }
+    },
+    {
+      "matchId": 4,
+      "stage": "本戦1戦目",
+      "opponentAlliance": "",
+      "firstHalf": {
+        "start": "2026/12/21 12:00:00",
+        "end": "2026/12/21 23:59:59"
+      },
+      "secondHalf": {
+        "start": "2026/12/22 00:00:00",
+        "end": "2026/12/22 13:59:59"
+      }
+    },
+    {
+      "matchId": 5,
+      "stage": "本戦2戦目",
+      "opponentAlliance": "",
+      "firstHalf": {
+        "start": "2026/12/23 12:00:00",
+        "end": "2026/12/23 23:59:59"
+      },
+      "secondHalf": {
+        "start": "2026/12/24 00:00:00",
+        "end": "2026/12/24 13:59:59"
+      }
+    },
+    {
+      "matchId": 6,
+      "stage": "本戦3戦目",
+      "opponentAlliance": "",
+      "firstHalf": {
+        "start": "2026/12/25 12:00:00",
+        "end": "2026/12/25 23:59:59"
+      },
+      "secondHalf": {
+        "start": "2026/12/26 00:00:00",
+        "end": "2026/12/26 13:59:59"
+      }
+    }
+  ]
+}
