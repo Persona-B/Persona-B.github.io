@@ -1,1 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>P5X 戦略コンパニオン</title>
+  <style>
+    :root {
+      --bg:#0b0f19; --card:#131b2e; --card-sub:#1a243d; --border:#263354;
+      --text:#e2e8f0; --muted:#94a3b8; --accent:#e11d48; --blue:#38bdf8;
+      --warn:#f59e0b; --red:#ef4444; --ended:#64748b; --chara:#fbbf24;
+      --weapon:#38bdf8; --persona:#c084fc; --err:#f87171;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; background:var(--bg); color:var(--text); line-height:1.45; padding-bottom:64px; }
+    .app-shell { width:100%; margin:0 auto; transition:max-width 0.2s ease; overflow-x:clip; }
+    body.view-mobile .app-shell { max-width:410px; border-left:1px solid var(--border); border-right:1px solid var(--border); min-height:100vh; box-shadow:0 0 28px rgba(0,0,0,0.55); }
+    header { position:sticky; top:0; z-index:50; background:rgba(11,15,25,0.97); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 12px; }
+    .header-inner, main { max-width:1000px; margin:0 auto; }
+    main { margin:12px auto; padding:0 10px; }
+    .header-top, .title-group, .header-ctrls { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .header-top { justify-content:space-between; gap:8px; }
+    h1 { margin:0; font-size:0.98rem; letter-spacing:0.02em; }
+    .ver-badge { font-size:0.66rem; background:var(--card-sub); border:1px solid var(--border); padding:2px 7px; border-radius:999px; color:var(--muted); }
+    .view-switch { display:inline-flex; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:2px; }
+    .view-switch button { border:none; background:transparent; color:var(--muted); padding:4px 8px; font-size:0.7rem; font-weight:600; border-radius:6px; cursor:pointer; }
+    .view-switch button.active { background:#2563eb; color:#fff; }
+    .manage-btn { background:var(--card-sub); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:0.7rem; font-weight:600; cursor:pointer; }
+    .manage-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .tabs { margin-top:9px; display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
+    .tab-btn { background:var(--card); color:var(--muted); border:1px solid var(--border); border-radius:8px; padding:7px 4px; font-size:0.8rem; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .panel { display:none; }
+    .panel.active { display:block; }
 
+    .chart-controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px; background:var(--card); padding:9px 11px; border-radius:10px; border:1px solid var(--border); }
+    .btn { background:var(--card-sub); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:0.76rem; font-weight:600; cursor:pointer; }
+    .btn.primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .btn.danger { background:#991b1b; border-color:#991b1b; color:#fff; }
+    .btn.active-owned { background:#0f766e; border-color:#14b8a6; color:#fff; }
+    .btn-sm { padding:4px 8px; font-size:0.71rem; }
+
+    /* Contents 3-Row Accordion */
+    .event-card { background:var(--card); border:1px solid var(--border); border-left-width:5px; border-radius:12px; margin-bottom:10px; overflow:hidden; }
+    .event-card.status-blue { border-left-color:var(--blue); }
+    .event-card.status-warn { border-left-color:var(--warn); }
+    .event-card.status-red { border-left-color:var(--red); }
+    .event-card.status-ended { border-left-color:var(--ended); opacity:0.74; }
+    .event-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 13px; cursor:pointer; user-select:none; }
+    .event-head:hover { background:rgba(255,255,255,0.03); }
+    .event-head-main { min-width:0; flex:1; }
+    .event-title-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .event-title { font-size:0.96rem; font-weight:700; margin:0; min-width:0; }
+    .event-sub-row { display:flex; align-items:center; gap:8px; margin-top:3px; flex-wrap:wrap; }
+    .event-sub { font-size:0.73rem; color:var(--muted); }
+    .event-sub-short { display:none; }
+    .event-head-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .mobile-chevron, .mobile-badge { display:none; }
+    .timer-badge { font-size:0.72rem; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+    .status-blue .timer-badge { background:rgba(56,189,248,0.16); color:var(--blue); border:1px solid rgba(56,189,248,0.4); }
+    .status-warn .timer-badge { background:rgba(245,158,11,0.16); color:var(--warn); border:1px solid rgba(245,158,11,0.4); }
+    .status-red .timer-badge { background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.6); }
+    .status-ended .timer-badge { background:rgba(100,116,139,0.2); color:var(--muted); border:1px solid var(--border); }
+    .chevron { font-size:0.78rem; color:var(--muted); transition:transform 0.2s ease; flex-shrink:0; }
+    .event-card.open .chevron { transform:rotate(180deg); color:var(--blue); }
+
+    body.view-mobile .event-head { padding:10px 12px; }
+    body.view-mobile .web-only-right,
+    body.view-mobile .event-sub-full { display:none; }
+    body.view-mobile .mobile-chevron,
+    body.view-mobile .mobile-badge,
+    body.view-mobile .event-sub-short { display:inline-block; }
+    body.view-mobile .event-title { font-size:0.87rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }
+    body.view-mobile .event-sub-row { flex-wrap:nowrap; gap:7px; margin-top:4px; white-space:nowrap; overflow:hidden; }
+    body.view-mobile .event-sub-short { font-size:0.7rem; flex-shrink:0; }
+    body.view-mobile .mobile-badge { font-size:0.68rem; padding:1px 7px; flex-shrink:0; }
+    @media (max-width:639px) {
+      .event-head { padding:10px 12px; }
+      .web-only-right, .event-sub-full { display:none; }
+      .mobile-chevron, .mobile-badge, .event-sub-short { display:inline-block; }
+      .event-title { font-size:0.87rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }
+      .event-sub-row { flex-wrap:nowrap; gap:7px; margin-top:4px; white-space:nowrap; overflow:hidden; }
+      .event-sub-short { font-size:0.7rem; flex-shrink:0; }
+      .mobile-badge { font-size:0.68rem; padding:1px 7px; flex-shrink:0; }
+    }
+
+    .event-body { display:none; padding:0 13px 13px; border-top:1px solid var(--border); }
+    .event-card.open .event-body { display:block; }
+    .progress-bar { height:4px; background:var(--bg); border-radius:999px; overflow:hidden; margin:10px 0 9px; }
+    .progress-fill { height:100%; border-radius:999px; }
+    .status-blue .progress-fill { background:var(--blue); }
+    .status-warn .progress-fill { background:var(--warn); }
+    .status-red .progress-fill { background:var(--red); }
+    .status-ended .progress-fill { background:var(--ended); }
+    .gimmick-box { font-size:0.78rem; background:var(--bg); border:1px solid var(--border); padding:8px 10px; border-radius:8px; margin-bottom:10px; color:#cbd5e1; line-height:1.5; }
+    .dream-switch-row { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed var(--border); }
+    .dream-switch-label { font-size:0.7rem; color:var(--muted); margin-right:2px; }
+    .dream-btn { border:1px solid var(--border); background:var(--card-sub); color:var(--muted); border-radius:6px; padding:3px 8px; font-size:0.71rem; font-weight:600; cursor:pointer; }
+    .dream-btn.active { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .stage-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:10px; }
+    body.view-mobile .stage-grid { grid-template-columns:1fr; }
+    .stage-card { background:var(--card-sub); border:1px solid var(--border); border-radius:10px; padding:11px; }
+    .stage-title { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; font-weight:700; font-size:0.9rem; }
+    .weak-tag { font-size:0.69rem; padding:2px 7px; border-radius:6px; background:rgba(225,29,72,0.18); color:#fda4af; border:1px solid rgba(225,29,72,0.4); white-space:nowrap; }
+    .member-list { display:flex; flex-direction:column; gap:4px; margin:4px 0 8px; }
+    .member-row { display:flex; align-items:center; gap:7px; font-size:0.81rem; background:rgba(11,15,25,0.45); border:1px solid rgba(38,51,84,0.7); border-radius:6px; padding:4px 8px; flex-wrap:wrap; }
+    .role-badge { font-size:0.67rem; font-weight:700; color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:1px 6px; min-width:48px; text-align:center; flex-shrink:0; }
+    .rec-row { font-size:0.81rem; margin:5px 0; }
+    .label { color:var(--muted); font-size:0.75rem; }
+    .c-name { color:var(--chara); font-weight:700; }
+    .w-name { color:var(--weapon); font-weight:700; }
+    .p-name { color:var(--persona); font-weight:700; }
+    .persona-list { margin:4px 0 6px; padding-left:17px; font-size:0.77rem; }
+    .persona-list li { margin-bottom:5px; line-height:1.35; }
+    .persona-skills { color:#cbd5e1; font-size:0.74rem; }
+    .note-line { font-size:0.76rem; color:#cbd5e1; border-top:1px dashed var(--border); padding-top:6px; margin-top:6px; }
+    .stage-actions { margin-top:8px; display:flex; justify-content:flex-end; }
+
+    /* Chart Controls & Web Spreadsheet */
+    .chart-select-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; flex:1; min-width:0; }
+    .chart-select-row select { flex:1; min-width:180px; max-width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:6px 8px; font-size:0.8rem; font-weight:600; }
+    .chart-actions-row { display:flex; gap:5px; flex-wrap:wrap; }
+    body.view-mobile .chart-controls { flex-direction:column; align-items:stretch; }
+    body.view-mobile .chart-select-row { width:100%; }
+    body.view-mobile .chart-select-row select { width:100%; min-width:0; }
+    body.view-mobile .chart-actions-row { width:100%; }
+    @media (max-width:639px) {
+      .chart-controls { flex-direction:column; align-items:stretch; }
+      .chart-select-row { width:100%; }
+      .chart-select-row select { width:100%; min-width:0; }
+      .chart-actions-row { width:100%; }
+    }
+    .sheet-wrapper { background:#fff; color:#111827; border-radius:10px; padding:8px; border:2px solid var(--border); }
+    .sheet-top-meta { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; padding:2px 4px 6px; font-size:0.86rem; font-weight:700; color:#0f172a; }
+    .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table.sheet-table { width:100%; min-width:540px; border-collapse:collapse; table-layout:fixed; font-size:0.76rem; color:#000; background:#fff; }
+    table.sheet-table th, table.sheet-table td { border:1px solid #000; padding:3px 5px; height:23px; vertical-align:middle; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    table.sheet-table th { background:#fff; font-weight:600; text-align:right; padding-right:7px; }
+    table.sheet-table th.col-label { text-align:left; width:132px; padding-left:5px; }
+    table.sheet-table td.label-cell { text-align:left; font-weight:500; padding-left:5px; }
+    table.sheet-table tr.row-actor td.label-cell,
+    table.sheet-table tr.row-navi-end td.label-cell { font-weight:700; }
+    table.sheet-table tr.row-hl td.turn-cell { font-weight:700; }
+    table.sheet-table td.turn-cell { text-align:left; padding-left:4px; }
+    table.sheet-table td.turn-cell.align-right { text-align:right; padding-right:5px; }
+    table.sheet-table td.footer-cell { text-align:left; white-space:pre-wrap; line-height:1.38; padding:6px; height:auto; font-size:0.76rem; background:#fff; }
+    .sheet-wrapper.editing td[data-edit-cell], .sheet-wrapper.editing td.footer-cell { cursor:pointer; }
+    .sheet-wrapper.editing td[data-edit-cell]:hover, .sheet-wrapper.editing td.footer-cell:hover { box-shadow:inset 0 0 0 2px #2563eb; }
+    .edit-hint { font-size:0.72rem; color:var(--muted); margin:0 0 8px; }
+    body.view-mobile .edit-hint { display:none; }
+
+    /* Mobile Text Chart View */
+    .mobile-chart-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px; }
+    .mobile-chart-title { font-size:0.98rem; font-weight:700; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+    .mobile-turn-card { background:var(--card-sub); border:1px solid var(--border); border-radius:9px; padding:8px 10px; margin-bottom:8px; }
+    .mobile-turn-head { font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:5px; }
+    .mobile-step-list { display:flex; flex-direction:column; gap:3px; font-size:0.82rem; line-height:1.45; }
+    .mobile-step-item { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+    .mobile-step-actor { font-weight:700; }
+    .mobile-step-act { color:var(--text); }
+    .mobile-step-hl { font-weight:700; }
+    .mobile-chart-memo { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-top:8px; font-size:0.77rem; color:#cbd5e1; white-space:pre-wrap; line-height:1.45; }
+
+    /* Drawers */
+    .sub-drawer, .add-drawer { display:none; margin-bottom:14px; border:1px solid var(--blue); background:var(--card); border-radius:12px; padding:12px; }
+    .sub-drawer.open, .add-drawer.open { display:block; }
+    .sub-drawer-head, .add-drawer-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+    .sub-drawer-head h3, .add-drawer-head h2 { margin:0; font-size:0.9rem; color:var(--blue); }
+    .add-panel { background:var(--card-sub); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; }
+    .add-panel:last-child { margin-bottom:0; }
+    .add-panel h3 { margin:0 0 8px; font-size:0.85rem; }
+    .inline-pulldown-row { display:flex; gap:6px; flex-wrap:wrap; align-items:flex-end; margin-bottom:8px; }
+    .inline-pulldown-row .field-wrap { flex:1; min-width:160px; }
+    .order-ctrl-bar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; padding:7px 8px; background:var(--card-sub); border:1px solid var(--border); border-radius:8px; align-items:center; }
+    .color-palette { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+    .color-chip { border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:0.72rem; font-weight:700; color:#000; cursor:pointer; }
+    .color-chip.selected { outline:2px solid #fff; box-shadow:0 0 0 2px #2563eb; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:7px; margin-bottom:8px; }
+    body.view-mobile .form-grid { grid-template-columns:1fr 1fr; }
+    .field-wrap { min-width:0; }
+    .field-wrap label { display:block; font-size:0.68rem; color:var(--muted); margin-bottom:3px; }
+    .field-wrap input, .field-wrap select, .field-wrap textarea { width:100%; min-width:0; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:0.76rem; font-family:inherit; }
+    .field-wrap textarea { min-height:82px; resize:vertical; }
+    .error-msg { font-size:0.74rem; color:var(--err); margin-bottom:8px; min-height:1em; }
+
+    /* Roster */
+    .guide-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .guide-ctrls { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .guide-line { font-size:0.72rem; color:var(--muted); }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; padding-bottom:5px; border-bottom:2px solid var(--border); }
+    .section-head h2 { margin:0; font-size:0.9rem; font-weight:700; }
+    .count-pill { font-size:0.72rem; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:2px 8px; border-radius:999px; }
+    .section-divider { border:none; border-top:2px dashed var(--border); margin:20px 0 12px; }
+    .filter-bar { display:flex; gap:5px; flex-wrap:wrap; margin:8px 0 10px; }
+    .tile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:7px; }
+    @media (max-width:639px) { body:not(.view-mobile) .tile-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; } }
+    body.view-mobile .tile-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    .tile-card { min-width:0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:5px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; user-select:none; }
+    .tile-card:not(.owned):not(.locked) { opacity:0.42; filter:grayscale(0.55); }
+    .tile-card.locked { opacity:0.62; filter:grayscale(0.65); border-style:dashed; cursor:not-allowed; }
+    .tile-card.owned { border-color:rgba(251,191,36,0.72); box-shadow:0 0 0 1px rgba(251,191,36,0.2); }
+    .icon-box { position:relative; width:100%; aspect-ratio:1/0.86; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; border:1px solid rgba(255,255,255,0.16); }
+    .badge-tl, .badge-tr { position:absolute; top:3px; font-size:0.55rem; font-weight:700; padding:1px 4px; border-radius:4px; background:rgba(11,15,25,0.76); }
+    .badge-tl { left:3px; color:#fde68a; }
+    .badge-tr { right:3px; color:#e2e8f0; }
+    .countdown-pill { position:absolute; bottom:3px; left:3px; right:3px; font-size:0.54rem; font-weight:700; text-align:center; padding:1px 3px; border-radius:4px; background:rgba(11,15,25,0.88); color:var(--blue); border:1px solid rgba(56,189,248,0.4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .icon-svg { width:26px; height:26px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.45)); }
+    .icon-code { font-size:0.66rem; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.85); margin-top:2px; max-width:94%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
+    .icon-code.long { font-size:0.5rem; }
+    .tile-name { font-size:0.62rem; font-weight:600; color:var(--muted); text-align:center; line-height:1.15; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tile-card.owned .tile-name { color:var(--text); }
+    .tile-sub-date { font-size:0.56rem; color:var(--blue); text-align:center; line-height:1.1; }
+    .tile-selects { width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:3px; }
+    .tile-selects select { width:100%; min-width:0; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:5px; padding:2px 0; font-size:0.62rem; text-align:center; }
+    .weapon-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:7px; margin-top:8px; }
+    @media (max-width:639px) { body:not(.view-mobile) .weapon-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } }
+    body.view-mobile .weapon-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .wp-card { min-width:0; overflow:hidden; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:6px 7px; display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:0.72rem; }
+    body.view-mobile .wp-card { padding:5px 6px; font-size:0.68rem; }
+    .wp-card.owned { border-color:rgba(56,189,248,0.58); background:rgba(56,189,248,0.06); }
+    .wp-card label { min-width:0; flex:1; display:flex; align-items:center; gap:4px; cursor:pointer; font-weight:600; color:var(--blue); overflow:hidden; }
+    .wp-card label input { flex-shrink:0; margin:0; }
+    .wp-card label span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .wp-card select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:5px; padding:2px; font-size:0.65rem; flex-shrink:0; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1e293b; color:#fff; border:1px solid var(--blue); padding:8px 16px; border-radius:999px; font-size:0.78rem; opacity:0; pointer-events:none; transition:opacity 0.25s; z-index:100; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="title-group">
+        <h1>P5X 戦略コンパニオン</h1>
+        <span class="ver-badge" id="verLabel">Ver.5.0</span>
+      </div>
+      <div class="header-ctrls">
+        <div class="view-switch" id="viewSwitch">
+          <button data-view="web" class="active">Web用</button>
+          <button data-view="mobile">スマホ用</button>
+        </div>
+        <button class="manage-btn" id="btnManageMode">管理モード</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="events">コンテンツ</button>
+      <button class="tab-btn" data-tab="charts">チャート</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="panel-events" class="panel active">
+    <div id="eventsContainer"></div>
+  </section>
+
+  <section id="panel-charts" class="panel">
+    <div class="chart-controls">
+      <div class="chart-select-row"><select id="chartSelector"></select></div>
+      <div class="chart-actions-row">
+        <button class="btn btn-sm" id="btnNewChart">新規追加</button>
+        <button class="btn btn-sm" id="btnCloneChart">別案に複製</button>
+        <button class="btn btn-sm primary" id="btnExportSheet">スプシ用コピー</button>
+        <button class="btn btn-sm danger" id="btnDeleteChart" style="display:none;">削除</button>
+      </div>
+    </div>
+    <div class="edit-hint">表の各セル・下部メモ欄をタップするとそのまま編集や行動順の入れ替えができます。</div>
+
+    <section class="sub-drawer" id="newChartDrawer">
+      <div class="sub-drawer-head">
+        <h3>新しいチャートを作成</h3>
+        <button class="btn btn-sm" id="btnCloseNewChart">閉じる</button>
+      </div>
+      <div class="form-grid">
+        <div class="field-wrap"><label>対象名（必須）</label><input type="text" id="ncTitle" placeholder="例：アタバク" /></div>
+        <div class="field-wrap"><label>関連ステージ（任意）</label>
+          <select id="ncStageId">
+            <option value="">指定なし</option>
+            <option value="atavaka">アタバク</option>
+            <option value="hachiman">ハチマン</option>
+            <option value="scathach">スカアハ</option>
+            <option value="lilith">リリス ×2</option>
+          </select>
+        </div>
+        <div class="field-wrap"><label>ターン列の並び（カンマ区切り）</label><input type="text" id="ncTurns" value="6,5,4,3,2,1" /></div>
+      </div>
+      <div class="form-grid">
+        <div class="field-wrap"><label>行動順 1番手</label><select id="ncActor1"></select></div>
+        <div class="field-wrap"><label>行動順 2番手</label><select id="ncActor2"></select></div>
+        <div class="field-wrap"><label>行動順 3番手</label><select id="ncActor3"></select></div>
+        <div class="field-wrap"><label>行動順 4番手</label><select id="ncActor4"></select></div>
+        <div class="field-wrap"><label>解明キャラ</label><select id="ncNavi"></select></div>
+      </div>
+      <div class="error-msg" id="ncError"></div>
+      <button class="btn primary" id="btnCreateChart">チャートを作成</button>
+    </section>
+
+    <section class="sub-drawer" id="cellEditorDrawer">
+      <div class="sub-drawer-head">
+        <h3 id="cellEditorTitle">セルを編集</h3>
+        <button class="btn btn-sm" id="btnCloseCellEditor">閉じる</button>
+      </div>
+      <div class="order-ctrl-bar" id="actorOrderBar" style="display:none;">
+        <span style="font-size:0.74rem;color:var(--muted);">行動順を変更：</span>
+        <button type="button" class="btn btn-sm" id="btnMoveActorUp">1つ上へ（早く）▲</button>
+        <button type="button" class="btn btn-sm" id="btnMoveActorDown">1つ下へ（遅く）▼</button>
+      </div>
+      <div class="inline-pulldown-row" id="charSwapWrap" style="display:none;">
+        <div class="field-wrap"><label>怪ドル所持管理からプルダウンで差し替え</label><select id="cellCharSelect"></select></div>
+      </div>
+      <div class="inline-pulldown-row" id="actionPresetWrap" style="display:none;">
+        <div class="field-wrap"><label>定番行動・スキルをプルダウンから選択</label><select id="cellActionPreset"></select></div>
+        <button type="button" class="btn btn-sm" id="btnAppendArrow">末尾に「→」追加</button>
+      </div>
+      <div class="field-wrap" id="cellSingleInputWrap" style="margin-bottom:8px;"><label>表示テキスト（自由入力・調整）</label><input type="text" id="cellTextInput" /></div>
+      <div class="inline-pulldown-row" id="footerAssistWrap" style="display:none;">
+        <div class="field-wrap"><label>ペルソナをメモへ追記</label><select id="footerPersonaSelect"></select></div>
+        <div class="field-wrap"><label>所持ワンダー武器を追記</label><select id="footerWeaponSelect"></select></div>
+      </div>
+      <div class="field-wrap" id="cellMultiInputWrap" style="display:none;margin-bottom:8px;"><label>下部補足メモ（ペルソナ・継承スキル・武器など）</label><textarea id="cellTextareaInput"></textarea></div>
+      <div id="cellColorWrap" style="margin-bottom:10px;">
+        <div style="font-size:0.68rem;color:var(--muted);">セル背景色（HLは撃つキャラと同じ色を指定）</div>
+        <div class="color-palette" id="cellColorPalette"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primary" id="btnSaveCell">反映して保存</button>
+        <button class="btn btn-sm" id="btnClearCell">空欄にする</button>
+      </div>
+    </section>
+
+    <div id="chartSheetContainer"></div>
+  </section>
+
+  <section id="panel-roster" class="panel">
+    <div class="guide-row">
+      <div class="guide-line">アイコンをタップで所持切替（左：キャラ凸 ／ 右：餅武器）</div>
+      <div class="guide-ctrls">
+        <button class="btn btn-sm" id="btnToggleAdd">キャラ・武器追加</button>
+        <button class="btn btn-sm" id="btnOwnedOnly">所持のみ表示：OFF</button>
+      </div>
+    </div>
+
+    <section class="add-drawer" id="addDrawer">
+      <div class="add-drawer-head">
+        <h2>キャラ・武器追加</h2>
+        <button class="btn btn-sm" id="btnCloseAdd">閉じる</button>
+      </div>
+      <div class="add-panel">
+        <h3>ワンダーの☆5武器を追加</h3>
+        <div class="form-grid">
+          <div class="field-wrap"><label>武器名（必須）</label><input type="text" id="newWpName" placeholder="例：新武器名" /></div>
+          <div class="field-wrap"><label>所持・凸状態（必須）</label><select id="newWpState"></select></div>
+        </div>
+        <div class="error-msg" id="wpError"></div>
+        <button class="btn primary" id="btnAddWp">武器一覧に追加</button>
+      </div>
+      <div class="add-panel">
+        <h3>新規キャラを追加</h3>
+        <div class="form-grid">
+          <div class="field-wrap"><label>キャラ名（必須）</label><input type="text" id="newCharName" placeholder="例：新キャラ名" /></div>
+          <div class="field-wrap"><label>アイコン表記（必須）</label><input type="text" id="newCharCode" placeholder="例：CODENAME" /></div>
+          <div class="field-wrap"><label>属性（必須）</label><select id="newCharElem"></select></div>
+          <div class="field-wrap"><label>ロール（必須）</label><select id="newCharRole"></select></div>
+          <div class="field-wrap"><label>レアリティ（必須）</label><select id="newCharRarity"></select></div>
+          <div class="field-wrap"><label>キャラ凸数（必須）</label><select id="newCharAwk"></select></div>
+          <div class="field-wrap"><label>餅武器状態（必須）</label><select id="newCharMochi"></select></div>
+        </div>
+        <div class="error-msg" id="charError"></div>
+        <button class="btn primary" id="btnAddChar">一覧に追加</button>
+      </div>
+    </section>
+
+    <div class="section-head"><h2>解明キャラ</h2><span class="count-pill" id="naviCount">0 / 0人</span></div>
+    <div class="tile-grid" id="naviGrid"></div>
+    <hr class="section-divider" />
+
+    <div class="section-head"><h2>戦闘キャラ</h2><span class="count-pill" id="battleCount">0 / 0人</span></div>
+    <div class="filter-bar" id="elemFilterBar"></div>
+    <div class="tile-grid" id="battleGrid"></div>
+    <hr class="section-divider" />
+
+    <div class="section-head"><h2>近日リリース予定（実装日時に自動移動）</h2><span class="count-pill" id="upcomingCount">0 / 0人</span></div>
+    <div class="tile-grid" id="upcomingGrid"></div>
+    <hr class="section-divider" />
+
+    <div class="section-head"><h2>ワンダー所持☆5武器</h2><span class="count-pill" id="weaponCount">0 / 0種</span></div>
+    <div class="weapon-grid" id="weaponGrid"></div>
+  </section>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const ELEM_STYLE = {
+  "火炎": { grad:"linear-gradient(135deg,#7f1d1d,#dc2626)", svg:'<path fill="#fecaca" d="M12 2c1 4-2 6-2 9 0 1.5 1 2.5 2 2.5s2-1 2-2.5c0-1.5-.5-2.5-1-3.5 3 1.5 5 4.5 5 7.5a6 6 0 1 1-12 0c0-4 3-7.5 6-13z"/>' },
+  "氷結": { grad:"linear-gradient(135deg,#0c4a6e,#0284c7)", svg:'<path stroke="#bae6fd" stroke-width="2" stroke-linecap="round" fill="none" d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/>' },
+  "電撃": { grad:"linear-gradient(135deg,#713f12,#ca8a04)", svg:'<path fill="#fef08a" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>' },
+  "疾風": { grad:"linear-gradient(135deg,#064e3b,#059669)", svg:'<path stroke="#a7f3d0" stroke-width="2.2" stroke-linecap="round" fill="none" d="M3 9h12a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h9"/>' },
+  "念動": { grad:"linear-gradient(135deg,#831843,#db2777)", svg:'<circle cx="12" cy="12" r="3" fill="#fbcfe8"/><circle cx="12" cy="12" r="7" stroke="#fbcfe8" stroke-width="1.8" fill="none"/><circle cx="12" cy="12" r="10.5" stroke="#fbcfe8" stroke-width="1.2" stroke-dasharray="3 2" fill="none"/>' },
+  "核熱": { grad:"linear-gradient(135deg,#1e3a8a,#0369a1)", svg:'<circle cx="12" cy="12" r="2.5" fill="#7dd3fc"/><ellipse cx="12" cy="12" rx="9" ry="3.5" stroke="#7dd3fc" stroke-width="1.6" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(60 12 12)" stroke="#7dd3fc" stroke-width="1.6" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-60 12 12)" stroke="#7dd3fc" stroke-width="1.6" fill="none"/>' },
+  "祝福": { grad:"linear-gradient(135deg,#854d0e,#eab308)", svg:'<path fill="#fef9c3" d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/>' },
+  "呪怨": { grad:"linear-gradient(135deg,#3b0764,#7e22ce)", svg:'<path fill="#e9d5ff" d="M15.5 3.5A8.5 8.5 0 1 0 20.5 16a7 7 0 1 1-5-12.5z"/>' },
+  "祝福・呪怨": { grad:"linear-gradient(135deg,#854d0e,#7e22ce)", svg:'<path fill="#fef9c3" d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/>' },
+  "物理": { grad:"linear-gradient(135deg,#451a03,#b45309)", svg:'<path fill="#fed7aa" d="M19.5 3.5l-9.5 9.5-2.5-2.5-1.5 1.5 2.5 2.5-4.5 4.5 1.5 1.5 4.5-4.5 2.5 2.5 1.5-1.5-2.5-2.5 9.5-9.5z"/>' },
+  "銃撃": { grad:"linear-gradient(135deg,#451a03,#b45309)", svg:'<circle cx="12" cy="12" r="7" stroke="#fed7aa" stroke-width="1.8" fill="none"/><circle cx="12" cy="12" r="2" fill="#fed7aa"/><path stroke="#fed7aa" stroke-width="1.8" d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' },
+  "万能": { grad:"linear-gradient(135deg,#334155,#64748b)", svg:'<polygon fill="#f1f5f9" points="12,2 21,7 21,17 12,22 3,17 3,7"/>' },
+  "解明": { grad:"linear-gradient(135deg,#065f46,#0d9488)", svg:'<circle cx="12" cy="12" r="8" stroke="#99f6e4" stroke-width="1.8" fill="none"/><path stroke="#99f6e4" stroke-width="2" stroke-linecap="round" d="M12 12l5-5M12 4v2M12 18v2M4 12h2M18 12h2"/>' }
+};
+
+const DREAM_MODES = {
+  tasou: {
+    label: "多層の夢境",
+    desc: "ターンが経過するごとにボスの攻撃が激しくなり、同時に各ターンで得られるポイント獲得効率も上昇する。"
+  },
+  setsuzoku: {
+    label: "接続の夢境",
+    desc: "編成している反抗／支配ロールの怪盗が増えるほど、ポイント獲得倍率が上昇する。"
+  },
+  akujiki: {
+    label: "悪喰の夢境",
+    desc: "ボスは一定のダメージを受けると『虚弱』状態になり、状態中はポイント獲得効率が上昇する。"
+  }
+};
+
+const DEFAULT_CHARACTERS = [
+  ["yuki","藤川 雪実","YUKI","祝福","防衛",4],["sepia","須見 俊也","SEPIA","呪怨","反抗",4],
+  ["moko_4","野毛 朋子","MOKO","念動","優越",4],["soy_4","加納 駿","SOY","氷結","防衛",4],
+  ["fleuret","白鳥 誠司","FLEURET","疾風","反抗",4],["closer","新井 素羽","CLOSER","電撃","支配",4],
+  ["mont","琴音（☆4）","MONT","氷結","反抗",4],["miyu_4","佐原 海夕","PUPPET","解明","解明",4],
+  ["lufel","ルフェル","CATTLE","火炎","救援",4],["leo","神山 嶺央","LEON","核熱","優越",4],
+  ["kurotani","黒谷 清","KEY","火炎","屈従",4],["kayo","富山 佳代","OKYANN","解明","解明",4],
+  ["rin","李 瑤鈴","RIN","呪怨","屈従",5],["skull","坂本 竜司","SKULL","物理","反抗",5],
+  ["mona","モルガナ","MONA","疾風","救援",5],["riddle","西森 陽菜","RIDDLE","念動","優越",5],
+  ["ann","高巻 杏","PANTHER","火炎","支配",5],["joker","雨宮 蓮","JOKER","呪怨","支配",5],
+  ["marian","宮下 美波","MARIAN","祝福","救援",5],["yui","YUI","BUI","電撃","反抗",5],
+  ["yusuke","喜多川 祐介","FOX","氷結","防衛",5],["vino","長尾 チヅ子","VINO","核熱","屈従",4],
+  ["makoto_q","新島 真","QUEEN","核熱","反抗",5],["phoebe","椎名 悠美","PHOEBE","解明","解明",5],
+  ["riko_w","理子（☆4）","WIND","解明","解明",4],["chord","坂井 綾香","CODE","電撃","優越",5],
+  ["closer_s","素羽・夏","水CLOSER","祝福","支配",5],["moko_s","朋子・夏","水MOKO","念動","救援",5],
+  ["messa","北里 基良","MESSA","物理","反抗",5],["futaba","佐倉 双葉","NAVI","解明","解明",5],
+  ["cherish","芦谷 真咲","CHERISH","氷結","防衛",5],["haru","奥村 春","NOIR","念動","支配",5],
+  ["twins","ジュスカロ","Ｊ＆Ｃ","万能","自律",5],["kotone_is","琴音・IS","MONT･IS","疾風","反抗",5],
+  ["runa","道玄坂 琉七","HOWLER","火炎","屈従",5],["riko_b","理子・生命欲","WIND生命欲","疾風","優越",5],
+  ["matoi","夏川 澪","MATOI","氷結","屈従",5],["rin_ny","瑤鈴・新春","正月RIN","火炎","支配",5],
+  ["violet","吉澤 かすみ","VIOLET","祝福","反抗",5],["turbo","橋本 麻由美","TURBO","物理","優越",5],
+  ["crow","明智 吾郎","CROW","万能","自律",5],["luce_4","星輝（☆4）","LUCE","祝福","優越",4],
+  ["ange","長尾 愛歌","ANGE","解明","解明",5],["makoto_p3","結城 理","P3主","火炎","反抗",5],
+  ["yukari","岳羽 ゆかり","YUKARI","疾風","救援",5],["sanada","真田 明彦","真田","電撃","支配",5],
+  ["miku","初音ミク","MIKU","解明","解明",5],["marian_s","美波・BF","水MARIAN","祝福","優越",5],
+  ["puppet_s","海夕・SW","水PUPPET","氷結","支配",5],["berry","鹿野 苺","BERRY","呪怨","反抗",5],
+  ["katayama","片山 久未","BLITZ","電撃","屈従",5],["yui_m","YUI・MUSUBI","核YUI","核熱","反抗",5],
+  ["kotone_p3","汐見 琴音","P3女主","火炎","優越",5],["mitsuru","桐条 美鶴","美鶴","氷結","反抗",5],
+  ["fuuka","山岸 風花","FUUKA","解明","解明",5],["luce_b","星輝・生命欲","LUCE生命欲","祝福","支配",5],
+  ["soy_b","駿・生命欲","SOY生命欲","銃撃","防衛",5],["junpei","伊織 順平","JUNPEI","火炎","防衛",5],
+  ["motoha_r","素羽・生命欲","CLOSER生命欲","電撃","反抗",5],["aran","平野 亜蘭","ANRI","呪怨","屈従",4]
+].map(([id,name,code,elem,role,rarity]) => ({id,name,code,elem,role,rarity}));
+
+const UPCOMING_CHARACTERS = [
+  ["narumi","梨本 成瑠海","PINKY","念動","反抗",5,"2027-01-07T19:00:00+09:00","1/7 19:00"],
+  ["koromaru","コロマル","KOROMARU","呪怨","屈従",5,"2027-01-21T19:00:00+09:00","1/21 19:00"],
+  ["aigis","アイギス","AIGIS","銃撃","支配",5,"2027-02-04T19:00:00+09:00","2/4 19:00"],
+  ["joker_s","雨宮 蓮・SN","JOKER·SN","呪怨","自律",5,"2027-02-18T19:00:00+09:00","2/18 19:00"],
+  ["mona_s","モルガナ・SN","MONA·SN","疾風","屈従",5,"2027-03-04T19:00:00+09:00","3/4 19:00"],
+  ["ann_s","高巻 杏・SN","PANTHER·SN","火炎","反抗",5,"2027-03-18T19:00:00+09:00","3/18 19:00"],
+  ["chord_s","坂井 綾香・夏","水CODE","疾風","支配",5,"2027-04-01T19:00:00+09:00","4/1 19:00"],
+  ["berry_s","鹿野 苺・夏","水BERRY","念動","救援",5,"2027-04-15T19:00:00+09:00","4/15 19:00"],
+  ["aran_l","平野 亜蘭・凛華","ANRI生命欲","祝福・呪怨","反抗",5,"2027-04-29T19:00:00+09:00","4/29 19:00"]
+].map(([id,name,code,elem,role,rarity,releaseAt,releaseLabel]) => ({id,name,code,elem,role,rarity,upcoming:true,releaseAt,releaseLabel}));
+
+const DEFAULT_WEAPONS = [
+  "七日ノ焔","万里一空","アークナイフ","エクス・マキナ","グリッター","葬送の眼","星天の羅針",
+  "アビスファング","煉獄の炎刃","レゾナンサー","ベノムファング","サイクロトロン","呪詛の楔","アイスエイジ","コアリアクター","トリガーエッジ"
+];
+
+const INITIAL_ROSTER = (() => {
+  const chars = {};
+  ["yuki","sepia","moko_4","soy_4","fleuret","closer","mont","miyu_4","lufel","leo","kurotani","kayo","vino","riko_w","luce_4"]
+    .forEach(id => { chars[id] = {o:true, a:6, w:1}; });
+  [
+    ["phoebe",4,0],["futaba",6,0],["ange",0,0],["miku",1,0],["fuuka",0,0],["rin",6,0],["skull",6,0],
+    ["mona",6,0],["riddle",6,0],["ann",6,0],["joker",6,0],["marian",4,0],["yui",0,0],["yusuke",0,0],
+    ["makoto_q",2,0],["chord",5,6],["closer_s",0,0],["moko_s",1,0],["messa",2,0],["cherish",4,1],
+    ["haru",1,0],["twins",1,0],["kotone_is",0,0],["runa",2,6],["riko_b",0,0],["matoi",0,0],
+    ["rin_ny",1,0],["violet",0,0],["turbo",0,0],["crow",1,0],["makoto_p3",2,0],["yukari",0,0],
+    ["sanada",0,0],["marian_s",0,0],["puppet_s",0,0],["berry",0,0],["katayama",0,0],["yui_m",0,0],
+    ["kotone_p3",1,0],["mitsuru",0,0],["luce_b",1,0],["soy_b",1,0],["motoha_r",0,-1],["aran",2,-1]
+  ].forEach(([id,a,w]) => { chars[id] = {o:true, a, w}; });
+  return {
+    chars,
+    weapons: {
+      "七日ノ焔":6,"万里一空":6,"アークナイフ":6,"エクス・マキナ":6,"グリッター":6,"葬送の眼":1,
+      "星天の羅針":6,"アビスファング":6,"煉獄の炎刃":6,"レゾナンサー":6,"ベノムファング":6,
+      "サイクロトロン":6,"呪詛の楔":4,"アイスエイジ":6,"コアリアクター":3,"トリガーエッジ":6
+    }
+  };
+})();
+
+const SEASON_DATA = {
+  version: "Ver.5.0",
+  events: [
+    {
+      id: "nightmare", name: "閼兇夢の扉", useDreamSelector: true,
+      start: "2026-12-17T11:30:00+09:00", end: "2026-12-24T10:29:00+09:00",
+      gimmick: "",
+      distinctStages: true,
+      stages: [
+        {
+          id: "atavaka", title: "前半：アタバク", weak: "電撃弱点・HL+50%",
+          slots: [["motoha_r","sanada","yui"],["chord","kotone_p3","katayama"],["twins","yukari","marian"]],
+          navis: ["miku","fuuka","ange"], weapons: ["トリガーエッジ","サイクロトロン","エクス・マキナ"],
+          personas: [
+            "ディオニュソス\nタルカジャ・マハタルカジャ",
+            "トール\nマハラクンダ・電撃ブースタ",
+            "ヤノシーク\nリベリオン・ラクンダ"
+          ],
+          manualNote: "悪喰の夢境のため生命制御で虚弱移行前にコードやディオニュソスのバフを重ね、素羽・生命欲の強化ハイライトを集中させて火力を伸ばします。"
+        },
+        {
+          id: "hachiman", title: "後半：ハチマン", weak: "呪怨弱点・持続+30%",
+          borrowId: "berry",
+          slots: [["berry","joker","messa"],["riko_b","rin","aran"],["marian_s","cherish","moko_s"]],
+          navis: ["futaba","ange","phoebe"], weapons: ["呪詛の楔","グリッター","万里一空"],
+          personas: [
+            "パズス\n呪怨ブースタ・異常命中ブースタ",
+            "マカーブル\nマハタルカジャ・敏捷の心得",
+            "アリス\nラクンダ・アドバイス"
+          ],
+          manualNote: "カンパニオから完凸の鹿野苺を借りるのが最適（自前無凸苺でも可）。虚弱前に独占欲バフと愛執デバフを最大累積させ、持続ダメとHLで稼ぎます。"
+        }
+      ]
+    },
+    {
+      id: "sos", name: "心の海の試練（底無しの闇）",
+      start: "2026-12-10T20:00:00+09:00", end: "2026-12-24T06:29:00+09:00",
+      gimmick: "CRT非発生（CRT率×[CRTダメ-100%]を最終ダメ変換）＆開始時『狂戦意』（攻撃対象1体ごとに最終ダメ+20%）。前半・後半で怪盗とペルソナは重複不可です（助っ人借用不可）。",
+      distinctStages: true,
+      stages: [
+        {
+          id: "scathach", title: "前半：スカアハ ×3", weak: "電撃弱点・光暗脆切替",
+          slots: [["motoha_r","sanada","yui"],["chord","kotone_p3","katayama"],["twins","cherish","marian"]],
+          navis: ["fuuka","miku","futaba"], weapons: ["トリガーエッジ","サイクロトロン","エクス・マキナ"],
+          personas: [
+            "トール\nマハラクンダ・電撃ブースタ",
+            "ディオニュソス\nリベリオン・タルカジャ",
+            "マカーブル\nマハタルカジャ・敏捷の心得"
+          ],
+          manualNote: "素羽・生命欲の2連HLとコード（5凸+餅完凸）のHL回転が光脆/暗脆と狂戦意に完璧に噛み合います。風花のサブは美波・BF等未重複枠を配置します。"
+        },
+        {
+          id: "lilith", title: "後半：リリス ×2", weak: "火炎弱点",
+          slots: [["makoto_p3","ann","kotone_p3"],["runa","rin_ny","kurotani"],["yukari","cherish","marian_s"]],
+          navis: ["miku","ange","futaba"], weapons: ["煉獄の炎刃","七日ノ焔","グリッター"],
+          personas: [
+            "ザオウゴンゲン\nマハタルカジャ・タルカジャ",
+            "サンダルフォン\nマハラクカオート・シールドブースタ",
+            "ヤノシーク\nラクンダ・敏捷の心得"
+          ],
+          manualNote: "結城理（2凸）と2凸・餅完凸の道玄坂琉七の火炎デバフを軸に、岳羽ゆかりでテウルギアと回復を回して安定して高スコアを狙います。"
+        }
+      ]
+    },
+    {
+      id: "promenade", name: "共鳴プロムナード",
+      start: "2026-12-10T20:00:00+09:00", end: "2026-12-24T06:29:00+09:00",
+      gimmick: "2種類の絵画で怪盗・ペルソナは重複不可です（助っ人借用不可）。練習で目標5WAVE突破を確認してから本戦へ挑みます。",
+      distinctStages: true,
+      stages: [
+        {
+          id: "painting_elec_bless", title: "絵画1：電・祝（電撃・祝福有利）", weak: "電撃+80% / 祝福+40%",
+          slots: [["motoha_r","luce_b","closer_s"],["chord","soy_b","violet"],["marian_s","twins","katayama"]],
+          navis: ["miku","futaba","phoebe"], weapons: ["トリガーエッジ","グリッター","エクス・マキナ"],
+          personas: [
+            "トール\nマハラクンダ・電撃ブースタ",
+            "メルキセデク\nリベリオン・祝福ブースタ",
+            "ディオニュソス\nタルカジャ・マハタルカジャ"
+          ],
+          manualNote: "素羽・生命欲＋綾香に星輝・生命欲（または駿・生命欲）の耐久補助を組み合わせると、オートでもWAVE8〜9まで安定して突破できます。"
+        },
+        {
+          id: "painting_nuc_ice", title: "絵画2：核・氷（核熱・氷結有利）", weak: "核熱+80% / 氷結+40%",
+          slots: [["yui_m","makoto_q","mitsuru"],["kotone_is","vino","yusuke"],["cherish","puppet_s","marian"]],
+          navis: ["fuuka","ange","phoebe"], weapons: ["アイスエイジ","コアリアクター","サイクロトロン"],
+          personas: [
+            "キングフロスト\nマハラクカジャ・マハラクンダ",
+            "ドミニオン\nレボリューション・タルカジャ",
+            "ヤノシーク\nラクンダ・治療促進"
+          ],
+          manualNote: "YUI・MUSUBI（または2凸新島真）と氷結アタッカーを4凸芦谷真咲の厚いシールドで守り、連戦での事故を防ぎます。"
+        }
+      ]
+    }
+  ]
+};
+
+const DEFAULT_CHARTS = [
+  {
+    id:"atavaka_motoha", stageId:"atavaka", builtIn:true,
+    title:"アタバク", scoreNote:"",
+    turns:["6","5","4","3","2","1"],
+    rows:[
+      {type:"navi",label:"解明",bg:"",cells:[{text:"S1",bg:"#00ffff"},"","","","",{text:"S1",bg:"#00ffff"}]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"WONDER",bg:"#00ff00",cells:["トール→マハラクンダ","ディオ→タルカジャ","ヤノシ→リベリオン","トール→S1","ディオ→マハタルカジャ","ヤノシ→ラクンダ"]},
+      {type:"navi",label:"解明",bg:"",cells:["",{text:"S2",bg:"#00ffff"},"","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"CODE",bg:"#ffff00",cells:["S3","S1","S3","S2","S1","S3"]},
+      {type:"navi",label:"解明",bg:"",cells:["","","",{text:"S3",bg:"#00ffff"},"",""]},
+      {type:"hl",label:"HL",bg:"",cells:["",{text:"HL",bg:"#fbbf24"},"",{text:"HL",bg:"#00ff00"},"",""]},
+      {type:"actor",label:"P3女主",bg:"#ff9900",cells:["S1","S3","全力全開","S1","S3","S3"]},
+      {type:"navi",label:"解明",bg:"",cells:["","","","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",{text:"HL×2",bg:"#fbbf24"}]},
+      {type:"actor",label:"CLOSER生命欲",bg:"#fbbf24",cells:["S3","S1","S1","S3","S1","S3"]},
+      {type:"navi_end",label:"MIKU",bg:"#00ffff",cells:["","","","","",""]}
+    ],
+    footerMemo:"ペルソナ:\nディオニュソス(タルカジャ・マハタルカジャ)\nトール(マハラクンダ・電撃ブースタ)\nヤノシーク(リベリオン・ラクンダ)\n武器:トリガーエッジ 完凸"
+  },
+  {
+    id:"hachiman_berry", stageId:"hachiman", builtIn:true,
+    title:"ハチマン", scoreNote:"",
+    turns:["6","5","4","3","2","1"],
+    rows:[
+      {type:"navi",label:"解明",bg:"",cells:[{text:"S1",bg:"#00ffff"},"","","","",{text:"S1",bg:"#00ffff"}]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"WONDER",bg:"#00ff00",cells:["パズス→異常命中","マカー→マハタルカジャ","アリス→ラクンダ","パズス→S1","マカー→S1","アリス→S1"]},
+      {type:"navi",label:"解明",bg:"",cells:["",{text:"S3",bg:"#00ffff"},"","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"WIND生命欲",bg:"#34d399",cells:["S3","S2","S3","S2","S3","S2"]},
+      {type:"navi",label:"解明",bg:"",cells:["","","",{text:"S1",bg:"#00ffff"},"",""]},
+      {type:"hl",label:"HL",bg:"",cells:["",{text:"HL",bg:"#9ca3af"},"","","",""]},
+      {type:"actor",label:"水MARIAN",bg:"#fbbf24",cells:["S3","S1","S3","S1","S3","S1"]},
+      {type:"navi",label:"解明",bg:"",cells:["","","","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","",{text:"HL",bg:"#00ff00"},"",{text:"HL",bg:"#9ca3af"}]},
+      {type:"actor",label:"BERRY",bg:"#9ca3af",cells:["S1","S2","S2","S3","S3","S3"]},
+      {type:"navi_end",label:"NAVI",bg:"#00ffff",cells:["","","","","",""]}
+    ],
+    footerMemo:"ペルソナ:\nパズス(呪怨ブースタ・異常命中ブースタ)\nマカーブル(マハタルカジャ・敏捷の心得)\nアリス(ラクンダ・アドバイス)\n武器:呪詛の楔 4凸\n※BERRYはカンパニオ完凸借用推奨"
+  },
+  {
+    id:"scathach_motoha", stageId:"scathach", builtIn:true,
+    title:"スカアハ ×3", scoreNote:"",
+    turns:["6","5","4","3","2","1"],
+    rows:[
+      {type:"navi",label:"解明",bg:"",cells:[{text:"S1",bg:"#00ffff"},"","","","",{text:"S1",bg:"#00ffff"}]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"WONDER",bg:"#00ff00",cells:["トール→マハラクンダ","ディオ→タルカジャ","マカー→マハタルカジャ","トール→S1","ディオ→リベリオン","マカー→S1"]},
+      {type:"navi",label:"解明",bg:"",cells:["",{text:"S3",bg:"#00ffff"},"","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"CODE",bg:"#ffff00",cells:["S3","S1","S3","S2","S1","S3"]},
+      {type:"navi",label:"解明",bg:"",cells:["","","",{text:"S2",bg:"#00ffff"},"",""]},
+      {type:"hl",label:"HL",bg:"",cells:["",{text:"HL",bg:"#fbbf24"},"",{text:"HL",bg:"#00ff00"},"",""]},
+      {type:"actor",label:"P3女主",bg:"#ff9900",cells:["S1","S3","全力全開","S1","S3","S3"]},
+      {type:"navi",label:"解明",bg:"",cells:["","","","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",{text:"HL×2",bg:"#fbbf24"}]},
+      {type:"actor",label:"CLOSER生命欲",bg:"#fbbf24",cells:["S3","S1","S1","S3","S1","S3"]},
+      {type:"navi_end",label:"FUUKA",bg:"#00ffff",cells:["","","","","",""]}
+    ],
+    footerMemo:"ペルソナ:\nトール(マハラクンダ・電撃ブースタ)\nディオニュソス(リベリオン・タルカジャ)\nマカーブル(マハタルカジャ・敏捷の心得)\n武器:トリガーエッジ 完凸"
+  },
+  {
+    id:"lilith_makoto", stageId:"lilith", builtIn:true,
+    title:"リリス ×2", scoreNote:"",
+    turns:["6","5","4","3","2","1"],
+    rows:[
+      {type:"navi",label:"解明",bg:"",cells:[{text:"S1",bg:"#00ffff"},"","","","",{text:"S1",bg:"#00ffff"}]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"WONDER",bg:"#00ff00",cells:["サンダ→S1","ザオウ→タルカジャ","サンダ→S1","ヤノシ→ラクンダ","サンダ→S1","ザオウ→S1"]},
+      {type:"navi",label:"解明",bg:"",cells:["",{text:"S2",bg:"#00ffff"},"","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","","","",""]},
+      {type:"actor",label:"HOWLER",bg:"#ff9900",cells:["S1","S3","S2","S1","S3","S3"]},
+      {type:"navi",label:"解明",bg:"",cells:["","","",{text:"S3",bg:"#00ffff"},"",""]},
+      {type:"hl",label:"HL",bg:"",cells:["",{text:"HL",bg:"#ff9900"},"","","",""]},
+      {type:"actor",label:"YUKARI",bg:"#34d399",cells:["S1","S3",{text:"テウルギア",bg:"#34d399"},"S1","S3",{text:"テウルギア",bg:"#34d399"}]},
+      {type:"navi",label:"解明",bg:"",cells:["","","","","",""]},
+      {type:"hl",label:"HL",bg:"",cells:["","","",{text:"HL",bg:"#00ff00"},"",{text:"HL",bg:"#ff9900"}]},
+      {type:"actor",label:"P3主",bg:"#fca5a5",cells:["S1","S3",{text:"テウルギア",bg:"#fca5a5"},"S1","S3",{text:"テウルギア",bg:"#fca5a5"}]},
+      {type:"navi_end",label:"MIKU",bg:"#00ffff",cells:["","","","","",""]}
+    ],
+    footerMemo:"ペルソナ:\nザオウゴンゲン(マハタルカジャ・タルカジャ)\nサンダルフォン(マハラクカオート・シールドブースタ)\nヤノシーク(ラクンダ・敏捷の心得)\n武器:煉獄の炎刃 完凸"
+  }
+];
+
+const STORAGE_KEY = "p5x_companion_roster_v10";
+const LEGACY_KEYS = ["p5x_companion_roster_v9", "p5x_companion_roster_v8", "p5x_companion_roster_v7", "p5x_companion_roster_v6", "p5x_companion_roster_v5", "p5x_companion_roster_v4"];
+let state = loadState();
+let elemFilter = "ALL";
+let ownedOnly = false;
+let activeTab = "events";
+let lastMainTab = "events";
+let openEventIds = new Set();
+let selectedChartId = state.charts[0] ? state.charts[0].id : "";
+let editingTarget = null;
+let editingSelectedBg = "";
+let lastReleasedSnapshot = getReleasedSnapshot();
+
+function initStaticUi() {
+  const fillSel = (id, opts, placeholder) => {
+    document.getElementById(id).innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : "") +
+      opts.map(([v,t]) => `<option value="${v}">${t}</option>`).join("");
+  };
+  const awkOpts = [0,1,2,3,4,5,6].map(n => [String(n), n===0?"無凸":n===6?"完凸":n+"凸"]);
+  fillSel("newCharElem", ["火炎","氷結","電撃","疾風","念動","核熱","祝福","呪怨","物理","銃撃","万能","解明"].map(v => [v,v]), "選択してください");
+  fillSel("newCharRole", ["反抗","支配","優越","屈従","防衛","救援","自律","解明"].map(v => [v,v]), "選択してください");
+  fillSel("newCharRarity", [["5","☆5"],["4","☆4"]], "選択してください");
+  fillSel("newCharAwk", awkOpts, "選択してください");
+  fillSel("newCharMochi", [["-1","餅無"], ...awkOpts], "選択してください");
+  fillSel("newWpState", [["-1","未所持"], ...awkOpts], "選択してください");
+
+  document.getElementById("elemFilterBar").innerHTML = ["ALL","火炎","氷結","電撃","疾風","念動","核熱","祝福","呪怨","物理・銃撃","万能"]
+    .map((e, i) => `<button class="btn btn-sm ${i===0?"primary":""}" data-elem="${e}">${e==="ALL"?"すべて":e}</button>`).join("");
+
+  document.getElementById("cellColorPalette").innerHTML = [
+    ["","標準","#fff"],["#00ff00","緑(WONDER)","#0f0"],["#9ca3af","灰","#9ca3af"],["#fbbf24","金(祝福)","#fbbf24"],
+    ["#ffff00","黄","#ff0"],["#ff9900","橙","#f90"],["#34d399","翠(疾風)","#34d399"],["#00ffff","水(解明/氷)","#0ff"],["#fca5a5","赤(火/P3主)","#fca5a5"]
+  ].map(([bg,txt,sw]) => `<button type="button" class="color-chip" data-bg="${bg}" style="background:${sw};">${txt}</button>`).join("");
+
+  const actionGroups = [
+    ["基本行動・解明", ["S1","S2","S3","S2連打","通常攻撃","防御"]],
+    ["HL・テウルギア・特殊", ["HL","HL×2","テウルギア","全力全開","[AS]","追撃"]],
+    ["ワンダー継承・切替例", ["トール→マハラクンダ","ディオ→タルカジャ","ディオ→マハタルカジャ","パズス→異常命中","マカー→マハタルカジャ","ザオウ→タルカジャ","ヤノシ→ラクンダ","HL→ペルソナ→S1"]]
+  ];
+  document.getElementById("cellActionPreset").innerHTML = `<option value="">（定番から選択して入力欄へセット）</option>` +
+    actionGroups.map(([g, items]) => `<optgroup label="${g}">${items.map(v => `<option value="${v}">${v}</option>`).join("")}</optgroup>`).join("");
+
+  const personas = [
+    "ディオニュソス(タルカジャ・マハタルカジャ)","トール(マハラクンダ・電撃ブースタ)","パズス(呪怨ブースタ・異常命中ブースタ)",
+    "マカーブル(マハタルカジャ・敏捷の心得)","アリス(ラクンダ・アドバイス)","ザオウゴンゲン(マハタルカジャ・タルカジャ)",
+    "サンダルフォン(マハラクカオート・シールドブースタ)","ヤノシーク(リベリオン・ラクンダ)","メルキセデク(リベリオン・祝福ブースタ)",
+    "キングフロスト(マハラクカジャ・マハラクンダ)"
+  ];
+  document.getElementById("footerPersonaSelect").innerHTML = `<option value="">（ペルソナを選択して追記）</option>` +
+    personas.map(p => `<option value="${p}">${p}</option>`).join("");
+}
+
+function buildDefaultCharacters() {
+  return [...JSON.parse(JSON.stringify(DEFAULT_CHARACTERS)), ...JSON.parse(JSON.stringify(UPCOMING_CHARACTERS))];
+}
+function mergeCharacters(charsArr) {
+  DEFAULT_CHARACTERS.forEach(def => {
+    const ex = charsArr.find(c => c.id === def.id);
+    if (!ex) charsArr.push(JSON.parse(JSON.stringify(def)));
+    else Object.assign(ex, { name:def.name, code:def.code, elem:def.elem, role:def.role, rarity:def.rarity, upcoming:false });
+  });
+  const upcomingIds = new Set(UPCOMING_CHARACTERS.map(u => u.id));
+  for (let i = charsArr.length - 1; i >= 0; i--) {
+    if (charsArr[i].upcoming && !upcomingIds.has(charsArr[i].id) && !DEFAULT_CHARACTERS.some(d => d.id === charsArr[i].id)) {
+      charsArr.splice(i, 1);
+    }
+  }
+  UPCOMING_CHARACTERS.forEach(up => {
+    const ex = charsArr.find(c => c.id === up.id);
+    if (!ex) charsArr.push(JSON.parse(JSON.stringify(up)));
+    else Object.assign(ex, { name:up.name, upcoming:true, releaseAt:up.releaseAt, releaseLabel:up.releaseLabel, code:up.code, elem:up.elem, role:up.role, rarity:up.rarity });
+  });
+}
+function mergeBuiltInCharts(chartsArr) {
+  return [...JSON.parse(JSON.stringify(DEFAULT_CHARTS)), ...chartsArr.filter(ch => !ch.builtIn)];
+}
+function loadState() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    let fromLegacy = false;
+    if (!raw) {
+      for (const lk of LEGACY_KEYS) {
+        raw = localStorage.getItem(lk);
+        if (raw) { fromLegacy = true; break; }
+      }
+    }
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && p.roster) {
+        if (!Array.isArray(p.characters)) p.characters = buildDefaultCharacters();
+        else mergeCharacters(p.characters);
+        if (!Array.isArray(p.weaponsList)) p.weaponsList = JSON.parse(JSON.stringify(DEFAULT_WEAPONS));
+        else DEFAULT_WEAPONS.forEach(w => { if (!p.weaponsList.includes(w)) p.weaponsList.push(w); });
+        if (!Array.isArray(p.charts)) p.charts = JSON.parse(JSON.stringify(DEFAULT_CHARTS));
+        else p.charts = mergeBuiltInCharts(p.charts);
+        if (!p.nightmareDream || !DREAM_MODES[p.nightmareDream]) p.nightmareDream = "akujiki";
+        if (fromLegacy && p.roster.chars) {
+          p.roster.chars.chord = { o:true, a:5, w:6 };
+          p.roster.chars.runa = { o:true, a:2, w:6 };
+          if (!p.roster.chars.motoha_r) p.roster.chars.motoha_r = { o:true, a:0, w:-1 };
+          if (!p.roster.chars.aran) p.roster.chars.aran = { o:true, a:2, w:-1 };
+          if (p.roster.weapons && p.roster.weapons["トリガーエッジ"] === undefined) p.roster.weapons["トリガーエッジ"] = 6;
+          p.nightmareDream = "akujiki";
+        }
+        return p;
+      }
+    }
+  } catch (e) {}
+  return {
+    roster:JSON.parse(JSON.stringify(INITIAL_ROSTER)),
+    characters:buildDefaultCharacters(),
+    weaponsList:JSON.parse(JSON.stringify(DEFAULT_WEAPONS)),
+    charts:JSON.parse(JSON.stringify(DEFAULT_CHARTS)),
+    nightmareDream:"akujiki"
+  };
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2300); }
+function esc(str) { return String(str).replace(/[&<>"']/g, s => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s])); }
+function getCharById(id) { return state.characters.find(c => c.id === id); }
+function isReleased(c) { return !c || !c.releaseAt || Date.now() >= new Date(c.releaseAt).getTime(); }
+function getReleasedSnapshot() { return state.characters.filter(c => c.upcoming && isReleased(c)).map(c => c.id).join(","); }
+function isOwned(id) { const c = getCharById(id); return Boolean(c && isReleased(c) && state.roster.chars[id] && state.roster.chars[id].o); }
+function formatAwk(n) { return n === 0 ? "無凸" : n === 6 ? "完凸" : n + "凸"; }
+function getCharNoteString(c) {
+  if (!c) return "";
+  const st = state.roster.chars[c.id];
+  if (!st || !st.o) return "未所持";
+  return `${formatAwk(st.a)}/${st.w >= 0 ? "餅" + formatAwk(st.w) : "餅無"}`;
+}
+function formatUnitLabel(id) {
+  const c = getCharById(id);
+  if (!c) return id;
+  const st = state.roster.chars[id];
+  if (!st || !st.o) return c.name + "（未所持）";
+  return st.w >= 0 ? `${c.name}(${formatAwk(st.a)}・餅${formatAwk(st.w)})` : `${c.name}(${formatAwk(st.a)})`;
+}
+function formatCountdown(releaseAt) {
+  const diff = new Date(releaseAt).getTime() - Date.now();
+  if (diff <= 0) return "実装済";
+  const sec = Math.floor(diff / 1000), d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (d > 0) return `あと ${d}日 ${h}時間`;
+  if (h > 0) return `あと ${h}時間 ${m}分`;
+  return `あと ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function pickBest(cands, ex, borrowId) {
+  for (const id of cands) {
+    if ((isOwned(id) || id === borrowId) && !ex.has(id)) {
+      ex.add(id);
+      return id;
+    }
+  }
+  return null;
+}
+function pickWeapon(cands) { for (const w of cands) if (state.roster.weapons[w] !== undefined) return `${w}（${formatAwk(state.roster.weapons[w])}）`; return cands[0] + "（代用可）"; }
+function getTimeStatus(startIso, endIso) {
+  const now = Date.now(), start = new Date(startIso).getTime(), end = new Date(endIso).getTime(), diff = end - now, total = Math.max(1, end - start);
+  if (diff <= 0) return { cls:"status-ended", label:"終了済み", shortLabel:"終了", pct:0 };
+  const hTotal = diff / 3600000, d = Math.floor(hTotal / 24), h = Math.floor(hTotal % 24), m = Math.floor((diff / 60000) % 60);
+  const cls = hTotal < 48 ? "status-red" : hTotal < 96 ? "status-warn" : "status-blue";
+  return {
+    cls,
+    label: d > 0 ? `残り ${d}日 ${h}時間` : `残り ${h}時間 ${m}分`,
+    shortLabel: d > 0 ? `残${d}日${h}時間` : `残${h}時間${m}分`,
+    pct: Math.max(4, Math.min(100, Math.round((diff / total) * 100)))
+  };
+}
+function formatShortEndDate(iso) {
+  const p = String(iso).slice(5, 16).replace("T", " ");
+  return p.replace("-", "/");
+}
+function switchTab(name) {
+  activeTab = name;
+  if (name !== "roster") lastMainTab = name;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.getElementById("btnManageMode").classList.toggle("active", name === "roster");
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+}
+
+function toTsvCell(val) {
+  const s = String(val == null ? "" : val).replace(/\r\n/g, "\n");
+  if (/[\t\n"]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function buildChartTsv(ch) {
+  const lines = [];
+  lines.push(toTsvCell(ch.title));
+  lines.push(["キャラ名", ...ch.turns].map(toTsvCell).join("\t"));
+  ch.rows.forEach(row => {
+    const vals = ch.turns.map((_, idx) => {
+      const v = row.cells[idx];
+      return v && typeof v === "object" ? (v.text || "") : (v || "");
+    });
+    lines.push([row.label || "", ...vals].map(toTsvCell).join("\t"));
+  });
+  if (ch.footerMemo) lines.push(toTsvCell(ch.footerMemo));
+  return lines.join("\n");
+}
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {}
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-9999px";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function toDarkReadableColor(bg) {
+  const map = {
+    "#00ff00": "#4ade80",
+    "#9ca3af": "#cbd5e1",
+    "#fbbf24": "#fbbf24",
+    "#ffff00": "#fde047",
+    "#ff9900": "#fb923c",
+    "#34d399": "#34d399",
+    "#00ffff": "#22d3ee",
+    "#fca5a5": "#fda4af"
+  };
+  return map[bg] || bg || "#e2e8f0";
+}
+
+function renderEvents() {
+  document.getElementById("verLabel").textContent = SEASON_DATA.version || "Ver.5.0";
+  const curDreamKey = DREAM_MODES[state.nightmareDream] ? state.nightmareDream : "akujiki";
+  const curDream = DREAM_MODES[curDreamKey];
+  document.getElementById("eventsContainer").innerHTML = SEASON_DATA.events.map(ev => {
+    const ts = getTimeStatus(ev.start, ev.end), isOpen = openEventIds.has(ev.id), usedSet = new Set();
+    const displayName = ev.useDreamSelector ? `${ev.name}（${curDream.label}）` : ev.name;
+    const gimmickHtml = ev.useDreamSelector
+      ? `<div class="gimmick-box">
+           <div class="dream-switch-row">
+             <span class="dream-switch-label">夢境：</span>
+             ${Object.entries(DREAM_MODES).map(([k, d]) => `<button type="button" class="dream-btn ${k===curDreamKey?"active":""}" data-dream-mode="${k}">${esc(d.label)}</button>`).join("")}
+           </div>
+           <div>${esc(curDream.desc)}</div>
+         </div>`
+      : `<div class="gimmick-box">${esc(ev.gimmick)}</div>`;
+    const stagesHtml = ev.stages.map(st => {
+      const localSet = ev.distinctStages ? usedSet : new Set();
+      const mains = st.slots.map(c => pickBest(c, localSet, st.borrowId)), navi = pickBest(st.navis, localSet, st.borrowId);
+      const formatMember = (id) => {
+        if (!id) return "";
+        if (id === st.borrowId) {
+          const c = getCharById(id);
+          return `<span class="c-name">${esc(c ? c.name : id)}</span><span style="font-size:0.68rem;color:var(--blue);font-weight:700;">（カンパニオ借用推奨・完凸想定）</span>`;
+        }
+        return `<span class="c-name">${esc(formatUnitLabel(id))}</span>`;
+      };
+      const memberHtml = mains.map((id, idx) => `<div class="member-row"><span class="role-badge">メイン${idx+1}</span>${id ? formatMember(id) : `<span style="color:var(--red);">所持候補なし</span>`}</div>`).join("") +
+        `<div class="member-row"><span class="role-badge">解明</span>${navi ? formatMember(navi) : `<span style="color:var(--red);">解明枠未選択</span>`}</div>`;
+      const personasHtml = st.personas.map(p => {
+        const parts = String(p).split("\n");
+        const pName = parts[0] || "";
+        const pSkills = parts.slice(1).join(" / ");
+        return `<li><span class="p-name">${esc(pName)}</span>${pSkills ? `<br><span class="persona-skills">${esc(pSkills)}</span>` : ""}</li>`;
+      }).join("");
+      const linked = state.charts.find(ch => ch.stageId === st.id);
+      return `<div class="stage-card"><div class="stage-title"><span>${esc(st.title)}</span><span class="weak-tag">${esc(st.weak)}</span></div>
+        <div class="member-list">${memberHtml}</div>
+        <div class="rec-row"><span class="label">ワンダー武器：</span><span class="w-name">${esc(pickWeapon(st.weapons))}</span></div>
+        <div class="rec-row"><span class="label">ワンダーペルソナ（配置順）：</span></div><ol class="persona-list">${personasHtml}</ol>
+        <div class="note-line"><strong>手動・スコア要点：</strong>${esc(st.manualNote)}</div>
+        ${linked ? `<div class="stage-actions"><button class="btn btn-sm" data-goto-chart="${esc(linked.id)}">チャートを見る</button></div>` : ""}</div>`;
+    }).join("");
+    return `<article class="event-card ${ts.cls} ${isOpen?"open":""}" data-event-id="${esc(ev.id)}">
+      <div class="event-head" data-toggle-event="${esc(ev.id)}">
+        <div class="event-head-main">
+          <div class="event-title-row">
+            <h2 class="event-title" title="${esc(displayName)}">${esc(displayName)}</h2>
+            <span class="chevron mobile-chevron">▼</span>
+          </div>
+          <div class="event-sub-row">
+            <span class="event-sub event-sub-full">終了：${esc(ev.end.replace("T"," ").slice(0,16))} JST</span>
+            <span class="event-sub event-sub-short">終了：${esc(formatShortEndDate(ev.end))}</span>
+            <span class="timer-badge mobile-badge">${esc(ts.shortLabel)}</span>
+          </div>
+        </div>
+        <div class="event-head-right web-only-right"><span class="timer-badge">${esc(ts.label)}</span><span class="chevron">▼</span></div>
+      </div>
+      <div class="event-body"><div class="progress-bar"><div class="progress-fill" style="width:${ts.pct}%"></div></div>${gimmickHtml}<div class="stage-grid">${stagesHtml}</div></div>
+    </article>`;
+  }).join("");
+}
+
+function getSelectedChart() { return state.charts.find(c => c.id === selectedChartId) || state.charts[0] || null; }
+function buildCharDropdownOptions(incWonder, filterRole) {
+  const owned = [], other = [];
+  state.characters.forEach(c => {
+    if (filterRole === "navi" && c.role !== "解明") return;
+    if (filterRole === "battle" && c.role === "解明") return;
+    (isOwned(c.id) ? owned : other).push(c);
+  });
+  let html = `<option value="">（キャラを選択）</option>` + (incWonder ? `<option value="__WONDER__">WONDER（主人公）</option>` : "");
+  if (owned.length) html += `<optgroup label="所持怪ドル">` + owned.map(c => `<option value="${esc(c.id)}">${esc(c.code)}：${esc(c.name)}（${esc(getCharNoteString(c))}）</option>`).join("") + `</optgroup>`;
+  if (other.length) html += `<optgroup label="未所持・未実装">` + other.map(c => `<option value="${esc(c.id)}">${esc(c.code)}：${esc(c.name)}</option>`).join("") + `</optgroup>`;
+  return html;
+}
+function populateChartPulldowns() {
+  const bOpts = buildCharDropdownOptions(true, "battle"), nOpts = buildCharDropdownOptions(false, "navi");
+  ["ncActor1","ncActor2","ncActor3","ncActor4"].forEach((id, i) => { const s = document.getElementById(id); s.innerHTML = bOpts; if (i===0) s.value = "__WONDER__"; });
+  const ns = document.getElementById("ncNavi"); ns.innerHTML = nOpts; if (getCharById("futaba")) ns.value = "futaba";
+  document.getElementById("cellCharSelect").innerHTML = buildCharDropdownOptions(true, "all");
+  const ow = state.weaponsList.filter(w => state.roster.weapons[w] !== undefined), uw = state.weaponsList.filter(w => state.roster.weapons[w] === undefined);
+  document.getElementById("footerWeaponSelect").innerHTML = `<option value="">（武器を選択して追記）</option>` +
+    ow.map(w => `<option value="武器:${esc(w)} ${esc(formatAwk(state.roster.weapons[w]))}">${esc(w)}（${esc(formatAwk(state.roster.weapons[w]))}）</option>`).join("") +
+    uw.map(w => `<option value="武器:${esc(w)}">${esc(w)}</option>`).join("");
+}
+
+function renderMobileChartText(ch) {
+  const naviEndRow = ch.rows.find(r => r.type === "navi_end");
+  const naviName = naviEndRow ? naviEndRow.label : "解明";
+  const bgToActor = {};
+  ch.rows.forEach(r => {
+    if (r.type === "actor" && r.bg) {
+      bgToActor[r.bg] = bgToActor[r.bg] ? `${bgToActor[r.bg]}/${r.label}` : r.label;
+    }
+  });
+  const turnsHtml = ch.turns.map((turnVal, cIdx) => {
+    const steps = [];
+    ch.rows.forEach(row => {
+      const cell = row.cells[cIdx];
+      const txt = cell && typeof cell === "object" ? (cell.text || "") : (cell || "");
+      if (!txt) return;
+      const cellBg = cell && typeof cell === "object" ? (cell.bg || "") : "";
+      if (row.type === "navi" || row.type === "navi_end") {
+        const col = toDarkReadableColor(cellBg || (naviEndRow && naviEndRow.bg) || "#00ffff");
+        steps.push(`<div class="mobile-step-item"><span class="mobile-step-actor" style="color:${col};">${esc(row.type === "navi_end" ? naviName : "解明")}</span><span class="mobile-step-act">${esc(txt)}</span></div>`);
+      } else if (row.type === "hl") {
+        const col = toDarkReadableColor(cellBg || "#fdba74");
+        const who = cellBg && bgToActor[cellBg] ? `（${bgToActor[cellBg]}）` : "";
+        steps.push(`<div class="mobile-step-item"><span class="mobile-step-hl" style="color:${col};">${esc(txt + who)}</span></div>`);
+      } else {
+        const col = toDarkReadableColor(row.bg || "");
+        const actCol = cellBg ? toDarkReadableColor(cellBg) : "";
+        steps.push(`<div class="mobile-step-item"><span class="mobile-step-actor" style="color:${col};">${esc(row.label)}</span><span class="mobile-step-act" ${actCol ? `style="color:${actCol};font-weight:700;"` : ""}>${esc(txt)}</span></div>`);
+      }
+    });
+    const bodyHtml = steps.length ? steps.join("") : `<div style="color:var(--muted);font-size:0.76rem;">行動なし</div>`;
+    return `<div class="mobile-turn-card"><div class="mobile-turn-head">${cIdx + 1}T目（残り${esc(turnVal)}）</div><div class="mobile-step-list">${bodyHtml}</div></div>`;
+  }).join("");
+  return `<div class="mobile-chart-box">
+    <h3 class="mobile-chart-title">${esc(ch.title)}</h3>
+    ${turnsHtml}
+    ${ch.footerMemo ? `<div class="mobile-chart-memo">${esc(ch.footerMemo)}</div>` : ""}
+  </div>`;
+}
+
+function renderCharts() {
+  document.getElementById("chartSelector").innerHTML = state.charts.map(ch => `<option value="${esc(ch.id)}" ${ch.id===selectedChartId?"selected":""}>${esc(ch.title)}</option>`).join("");
+  const ch = getSelectedChart(), delBtn = document.getElementById("btnDeleteChart");
+  if (!ch) { document.getElementById("chartSheetContainer").innerHTML = ""; delBtn.style.display = "none"; return; }
+  selectedChartId = ch.id;
+  delBtn.style.display = ch.builtIn ? "none" : "inline-block";
+  if (document.body.classList.contains("view-mobile")) {
+    document.getElementById("chartSheetContainer").innerHTML = renderMobileChartText(ch);
+    return;
+  }
+  const rowsHtml = ch.rows.map((row, rIdx) => {
+    const ls = row.bg ? `style="background:${esc(row.bg)};"` : "";
+    const rc = row.type==="actor" ? "row-actor" : (row.type==="navi_end" ? "row-navi-end" : (row.type==="hl" ? "row-hl" : ""));
+    const cs = ch.turns.map((_, cIdx) => {
+      const v = row.cells[cIdx], t = v && typeof v==="object" ? (v.text||"") : (v||""), bg = v && typeof v==="object" ? (v.bg||"") : "", al = v && typeof v==="object" && v.align==="right" ? "align-right" : "";
+      return `<td class="turn-cell ${al}" ${bg?`style="background:${esc(bg)};"`:""} data-edit-cell="cell" data-row="${rIdx}" data-col="${cIdx}">${esc(t)}</td>`;
+    }).join("");
+    return `<tr class="${rc}"><td class="label-cell" ${ls} data-edit-cell="label" data-row="${rIdx}">${esc(row.label)}</td>${cs}</tr>`;
+  }).join("");
+  document.getElementById("chartSheetContainer").innerHTML = `<div class="sheet-wrapper editing">
+    <div class="sheet-top-meta"><span>${esc(ch.title)}</span></div>
+    <div class="table-wrap"><table class="sheet-table"><thead><tr><th class="col-label">キャラ名</th>${ch.turns.map(t=>`<th>${esc(t)}</th>`).join("")}</tr></thead>
+    <tbody>${rowsHtml}<tr><td class="footer-cell" colspan="${ch.turns.length+1}" data-edit-cell="footer">${esc(ch.footerMemo||"")}</td></tr></tbody></table></div></div>`;
+}
+
+function getActorRowIndices(ch) { return ch.rows.map((r, i) => r.type==="actor" ? i : -1).filter(i => i >= 0); }
+function swapActorRows(ch, actorRowIdx, dir) {
+  const s = getActorRowIndices(ch), pos = s.indexOf(actorRowIdx), sw = pos + dir;
+  if (pos < 0 || sw < 0 || sw >= s.length) return -1;
+  const idxA = s[pos], idxB = s[sw];
+  const rowA = ch.rows[idxA], rowB = ch.rows[idxB];
+  ch.rows[idxA] = { type:"actor", label:rowB.label, bg:rowB.bg, cells:rowB.cells };
+  ch.rows[idxB] = { type:"actor", label:rowA.label, bg:rowA.bg, cells:rowA.cells };
+  return idxB;
+}
+
+function openCellEditor(targetInfo) {
+  if (document.body.classList.contains("view-mobile")) return;
+  const ch = getSelectedChart(); if (!ch) return;
+  editingTarget = targetInfo; populateChartPulldowns();
+  const drawer = document.getElementById("cellEditorDrawer"), show = (id, v) => { document.getElementById(id).style.display = v; };
+  show("actorOrderBar","none"); show("charSwapWrap","none"); show("actionPresetWrap","none"); show("footerAssistWrap","none");
+  if (targetInfo.kind === "footer") {
+    document.getElementById("cellEditorTitle").textContent = "下部補足メモを編集";
+    show("cellSingleInputWrap","none"); show("cellMultiInputWrap","block"); show("cellColorWrap","none"); show("footerAssistWrap","flex");
+    document.getElementById("cellTextareaInput").value = ch.footerMemo || "";
+  } else if (targetInfo.kind === "label") {
+    const row = ch.rows[targetInfo.row], isActor = row.type === "actor", isChar = isActor || row.type === "navi_end";
+    document.getElementById("cellEditorTitle").textContent = isActor ? `キャラ設定・行動順（${row.label}）` : "左列ラベルを編集";
+    show("cellSingleInputWrap","block"); show("cellMultiInputWrap","none"); show("cellColorWrap","block");
+    if (isActor) {
+      show("actorOrderBar","flex");
+      const s = getActorRowIndices(ch), p = s.indexOf(targetInfo.row);
+      document.getElementById("btnMoveActorUp").disabled = p <= 0;
+      document.getElementById("btnMoveActorDown").disabled = p < 0 || p >= s.length - 1;
+    }
+    if (isChar) {
+      show("charSwapWrap","flex");
+      document.getElementById("cellCharSelect").value = "";
+    }
+    document.getElementById("cellTextInput").value = row.label || "";
+    editingSelectedBg = row.bg || "";
+  } else {
+    const row = ch.rows[targetInfo.row], v = row.cells[targetInfo.col];
+    document.getElementById("cellEditorTitle").textContent = `行動セル編集（${row.label||"行"} / ターン ${ch.turns[targetInfo.col]||""}）`;
+    show("cellSingleInputWrap","block"); show("cellMultiInputWrap","none"); show("cellColorWrap","block"); show("actionPresetWrap","flex");
+    document.getElementById("cellActionPreset").value = "";
+    document.getElementById("cellTextInput").value = v && typeof v==="object" ? (v.text||"") : (v||"");
+    editingSelectedBg = v && typeof v==="object" ? (v.bg||"") : "";
+  }
+  document.querySelectorAll("#cellColorPalette .color-chip").forEach(b => b.classList.toggle("selected", b.dataset.bg === editingSelectedBg));
+  drawer.classList.add("open"); drawer.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+function renderTile(c) {
+  const rel = isReleased(c), st = state.roster.chars[c.id] || {o:false,a:0,w:-1}, owned = rel && st.o, style = ELEM_STYLE[c.elem] || ELEM_STYLE["万能"];
+  const aOpts = [0,1,2,3,4,5,6].map(n => `<option value="${n}" ${st.a===n?"selected":""}>${formatAwk(n)}</option>`).join("");
+  const wOpts = `<option value="-1" ${st.w===-1?"selected":""}>餅無</option>` + [0,1,2,3,4,5,6].map(n => `<option value="${n}" ${st.w===n?"selected":""}>${formatAwk(n)}</option>`).join("");
+  return `<div class="tile-card ${owned?"owned":""} ${!rel?"locked":""}" data-card-id="${esc(c.id)}">
+    <div class="icon-box" style="background:${style.grad};"><span class="badge-tl">☆${c.rarity}</span><span class="badge-tr">${esc(c.role)}</span>
+      <svg class="icon-svg" viewBox="0 0 24 24">${style.svg}</svg>
+      <div class="icon-code ${c.code.length>=10?"long":""}">${esc(c.code)}</div>
+      ${!rel ? `<div class="countdown-pill" data-countdown-id="${esc(c.id)}">${esc(formatCountdown(c.releaseAt))}</div>` : ""}
+    </div>
+    <div class="tile-name" title="${esc(c.name)}">${esc(c.name)}</div>
+    ${!rel ? `<div class="tile-sub-date">${esc(c.releaseLabel)} 予定</div>` : ""}
+    <div class="tile-selects"><select data-char-a="${esc(c.id)}" ${!owned?"disabled":""}>${aOpts}</select><select data-char-w="${esc(c.id)}" ${!owned?"disabled":""}>${wOpts}</select></div>
+  </div>`;
+}
+
+function renderRosterAll() {
+  const navis = state.characters.filter(c => c.role==="解明" && isReleased(c));
+  const battles = state.characters.filter(c => c.role!=="解明" && isReleased(c));
+  const up = state.characters.filter(c => !isReleased(c));
+  document.getElementById("naviCount").textContent = `${navis.filter(c=>isOwned(c.id)).length} / ${navis.length}人`;
+  document.getElementById("battleCount").textContent = `${battles.filter(c=>isOwned(c.id)).length} / ${battles.length}人`;
+  document.getElementById("upcomingCount").textContent = `${up.length}人`;
+  document.getElementById("naviGrid").innerHTML = (ownedOnly ? navis.filter(c=>isOwned(c.id)) : navis).map(renderTile).join("");
+  document.getElementById("battleGrid").innerHTML = battles.filter(c => (!ownedOnly || isOwned(c.id)) && (elemFilter==="ALL" || (elemFilter==="物理・銃撃" ? (c.elem==="物理"||c.elem==="銃撃") : c.elem.split("・").includes(elemFilter)))).map(renderTile).join("");
+  document.getElementById("upcomingGrid").innerHTML = up.length ? up.map(renderTile).join("") : `<div style="font-size:0.75rem;color:var(--muted);padding:4px 0;">現在リリース予定のキャラはありません</div>`;
+  const owp = state.weaponsList.filter(w => state.roster.weapons[w] !== undefined);
+  document.getElementById("weaponCount").textContent = `${owp.length} / ${state.weaponsList.length}種`;
+  document.getElementById("weaponGrid").innerHTML = (ownedOnly ? owp : state.weaponsList).map(w => {
+    const owned = state.roster.weapons[w] !== undefined, lv = owned ? state.roster.weapons[w] : 0;
+    const opts = [0,1,2,3,4,5,6].map(n => `<option value="${n}" ${lv===n?"selected":""}>${formatAwk(n)}</option>`).join("");
+    return `<div class="wp-card ${owned?"owned":""}"><label><input type="checkbox" data-wp-toggle="${esc(w)}" ${owned?"checked":""} /><span title="${esc(w)}">${esc(w)}</span></label><select data-wp-lv="${esc(w)}" ${!owned?"disabled":""}>${opts}</select></div>`;
+  }).join("");
+}
+
+function handleTileClick(e) {
+  if (e.target.tagName==="SELECT" || e.target.tagName==="OPTION") return;
+  const card = e.target.closest(".tile-card"); if (!card) return;
+  const id = card.dataset.cardId, c = getCharById(id); if (!c) return;
+  if (!isReleased(c)) { showToast(`${c.name} は ${c.releaseLabel} 頃に実装予定です`); return; }
+  if (!state.roster.chars[id]) { const i4 = c.rarity===4 && !c.upcoming && !id.startsWith("custom_"); state.roster.chars[id] = {o:true, a:i4?6:0, w:i4?1:-1}; }
+  else state.roster.chars[id].o = !state.roster.chars[id].o;
+  saveState(); renderRosterAll(); renderEvents();
+}
+function handleTileChange(e) {
+  const t = e.target;
+  if (t.dataset.charA) state.roster.chars[t.dataset.charA].a = Number(t.value);
+  else if (t.dataset.charW) state.roster.chars[t.dataset.charW].w = Number(t.value);
+  saveState(); renderEvents();
+}
+function toggleAddDrawer(forceOpen) {
+  const d = document.getElementById("addDrawer"), b = document.getElementById("btnToggleAdd");
+  const next = typeof forceOpen==="boolean" ? forceOpen : !d.classList.contains("open");
+  d.classList.toggle("open", next); b.classList.toggle("active", next);
+}
+function updateClockAndCountdowns() {
+  const snap = getReleasedSnapshot();
+  if (snap !== lastReleasedSnapshot) { lastReleasedSnapshot = snap; renderRosterAll(); renderEvents(); showToast("新キャラの実装時刻になりキャラ一覧へ移動しました"); return; }
+  document.querySelectorAll("[data-countdown-id]").forEach(el => { const c = getCharById(el.dataset.countdownId); if (c && c.releaseAt) el.textContent = formatCountdown(c.releaseAt); });
+}
+function resolveActorFromSelect(val) {
+  if (val === "__WONDER__") return { label:"WONDER", bg:"#00ff00" };
+  const c = getCharById(val); if (!c) return { label:"キャラ", bg:"#9ca3af" };
+  const map = {"火炎":"#ff9900","氷結":"#00ffff","電撃":"#ffff00","疾風":"#34d399","念動":"#fca5a5","核熱":"#fdba74","祝福":"#fbbf24","呪怨":"#9ca3af","物理":"#fdba74","銃撃":"#9ca3af","万能":"#ffff00","解明":"#00ffff"};
+  return { label:c.code, bg:map[c.elem]||"#9ca3af" };
+}
+
+function bindEvents() {
+  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+  document.getElementById("btnManageMode").addEventListener("click", () => {
+    switchTab(activeTab === "roster" ? lastMainTab : "roster");
+  });
+  document.querySelectorAll("#viewSwitch button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#viewSwitch button").forEach(x => x.classList.remove("active")); b.classList.add("active");
+    const isMobile = b.dataset.view === "mobile";
+    document.body.classList.toggle("view-mobile", isMobile);
+    if (isMobile) document.getElementById("cellEditorDrawer").classList.remove("open");
+    renderCharts();
+  }));
+  document.getElementById("eventsContainer").addEventListener("click", e => {
+    const db = e.target.closest("[data-dream-mode]");
+    if (db) {
+      const m = db.dataset.dreamMode;
+      if (DREAM_MODES[m]) {
+        state.nightmareDream = m;
+        saveState();
+        renderEvents();
+        showToast(`${DREAM_MODES[m].label}に切り替えました`);
+      }
+      return;
+    }
+    const cb = e.target.closest("[data-goto-chart]");
+    if (cb) { selectedChartId = cb.dataset.gotoChart; renderCharts(); switchTab("charts"); window.scrollTo({top:0,behavior:"smooth"}); return; }
+    const hd = e.target.closest("[data-toggle-event]"); if (!hd) return;
+    const id = hd.dataset.toggleEvent, card = hd.closest(".event-card");
+    if (openEventIds.has(id)) { openEventIds.delete(id); card && card.classList.remove("open"); }
+    else { openEventIds.add(id); card && card.classList.add("open"); }
+  });
+  document.getElementById("chartSelector").addEventListener("change", e => { selectedChartId = e.target.value; document.getElementById("cellEditorDrawer").classList.remove("open"); renderCharts(); });
+  document.getElementById("btnNewChart").addEventListener("click", () => { populateChartPulldowns(); document.getElementById("newChartDrawer").classList.toggle("open"); document.getElementById("cellEditorDrawer").classList.remove("open"); });
+  document.getElementById("btnCloseNewChart").addEventListener("click", () => document.getElementById("newChartDrawer").classList.remove("open"));
+  document.getElementById("btnCreateChart").addEventListener("click", () => {
+    const title = document.getElementById("ncTitle").value.trim(), turns = document.getElementById("ncTurns").value.trim().split(",").map(s=>s.trim()).filter(Boolean), errEl = document.getElementById("ncError");
+    if (!title) { errEl.textContent = "対象名を入力してください。"; return; }
+    if (!turns.length) { errEl.textContent = "ターン列を1つ以上入力してください。"; return; }
+    errEl.textContent = "";
+    const emp = () => Array(turns.length).fill("");
+    const [a1,a2,a3,a4,nv] = ["ncActor1","ncActor2","ncActor3","ncActor4","ncNavi"].map((id,i) => resolveActorFromSelect(document.getElementById(id).value || (i===0?"__WONDER__":"")));
+    const nc = {
+      id:"chart_"+Date.now(), stageId:document.getElementById("ncStageId").value, builtIn:false, title, scoreNote:"", turns,
+      rows:[
+        {type:"navi",label:"解明",bg:"",cells:emp()},{type:"hl",label:"HL",bg:"",cells:emp()},
+        {type:"actor",label:a1.label,bg:a1.bg,cells:emp()},
+        {type:"navi",label:"解明",bg:"",cells:emp()},{type:"hl",label:"HL",bg:"",cells:emp()},
+        {type:"actor",label:a2.label,bg:a2.bg,cells:emp()},
+        {type:"navi",label:"解明",bg:"",cells:emp()},{type:"hl",label:"HL",bg:"",cells:emp()},
+        {type:"actor",label:a3.label,bg:a3.bg,cells:emp()},
+        {type:"navi",label:"解明",bg:"",cells:emp()},{type:"hl",label:"HL",bg:"",cells:emp()},
+        {type:"actor",label:a4.label,bg:a4.bg,cells:emp()},
+        {type:"navi_end",label:nv.label,bg:nv.bg,cells:emp()}
+      ], footerMemo:"ペルソナ:\n・\n武器:"
+    };
+    state.charts.push(nc); selectedChartId = nc.id;
+    document.getElementById("newChartDrawer").classList.remove("open");
+    document.getElementById("ncTitle").value = "";
+    saveState(); renderCharts(); renderEvents(); showToast("新しいチャートを作成しました");
+  });
+  document.getElementById("btnCloneChart").addEventListener("click", () => {
+    const b = getSelectedChart(); if (!b) return;
+    const c = JSON.parse(JSON.stringify(b)); c.id = "chart_"+Date.now(); c.builtIn = false; c.title = b.title + "（別案）";
+    state.charts.push(c); selectedChartId = c.id; saveState(); renderCharts(); showToast("別案として複製しました");
+  });
+  document.getElementById("btnExportSheet").addEventListener("click", async () => {
+    const ch = getSelectedChart(); if (!ch) return;
+    const tsv = buildChartTsv(ch);
+    const ok = await copyTextToClipboard(tsv);
+    showToast(ok ? "スプレッドシート貼付用にコピーしました" : "コピーに失敗しました");
+  });
+  document.getElementById("btnDeleteChart").addEventListener("click", () => {
+    const ch = getSelectedChart(); if (!ch || ch.builtIn) return;
+    state.charts = state.charts.filter(c => c.id !== ch.id); selectedChartId = state.charts[0] ? state.charts[0].id : "";
+    document.getElementById("cellEditorDrawer").classList.remove("open"); saveState(); renderCharts(); renderEvents(); showToast("チャートを削除しました");
+  });
+  document.getElementById("chartSheetContainer").addEventListener("click", e => {
+    if (document.body.classList.contains("view-mobile")) return;
+    const td = e.target.closest("[data-edit-cell]"); if (!td) return;
+    const k = td.dataset.editCell;
+    openCellEditor(k==="footer" ? {kind:"footer"} : k==="label" ? {kind:"label",row:Number(td.dataset.row)} : {kind:"cell",row:Number(td.dataset.row),col:Number(td.dataset.col)});
+  });
+  document.getElementById("cellCharSelect").addEventListener("change", e => {
+    const val = e.target.value; if (!val || !editingTarget || editingTarget.kind!=="label") return;
+    const ch = getSelectedChart(); if (!ch) return;
+    const info = resolveActorFromSelect(val);
+    document.getElementById("cellTextInput").value = info.label; editingSelectedBg = info.bg;
+    document.querySelectorAll("#cellColorPalette .color-chip").forEach(b => b.classList.toggle("selected", b.dataset.bg === editingSelectedBg));
+    ch.rows[editingTarget.row].label = info.label; ch.rows[editingTarget.row].bg = info.bg;
+    saveState(); renderCharts(); showToast(`${info.label} に差し替えました`);
+  });
+  document.getElementById("btnMoveActorUp").addEventListener("click", () => {
+    const ch = getSelectedChart(); if (!ch || !editingTarget || editingTarget.kind!=="label") return;
+    const n = swapActorRows(ch, editingTarget.row, -1); if (n >= 0) { saveState(); renderCharts(); openCellEditor({kind:"label",row:n}); showToast("行動順を1つ上に移動しました"); }
+  });
+  document.getElementById("btnMoveActorDown").addEventListener("click", () => {
+    const ch = getSelectedChart(); if (!ch || !editingTarget || editingTarget.kind!=="label") return;
+    const n = swapActorRows(ch, editingTarget.row, 1); if (n >= 0) { saveState(); renderCharts(); openCellEditor({kind:"label",row:n}); showToast("行動順を1つ下に移動しました"); }
+  });
+  document.getElementById("cellActionPreset").addEventListener("change", e => {
+    const v = e.target.value; if (!v) return;
+    const inp = document.getElementById("cellTextInput"); inp.value = inp.value.endsWith("→") ? inp.value + v : v;
+  });
+  document.getElementById("btnAppendArrow").addEventListener("click", () => {
+    const inp = document.getElementById("cellTextInput"); if (inp.value && !inp.value.endsWith("→")) inp.value += "→"; inp.focus();
+  });
+  document.getElementById("footerPersonaSelect").addEventListener("change", e => {
+    if (!e.target.value) return; const ta = document.getElementById("cellTextareaInput");
+    ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "ペルソナ:\n") + e.target.value; e.target.value = "";
+  });
+  document.getElementById("footerWeaponSelect").addEventListener("change", e => {
+    if (!e.target.value) return; const ta = document.getElementById("cellTextareaInput");
+    ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + e.target.value; e.target.value = "";
+  });
+  document.getElementById("cellColorPalette").addEventListener("click", e => {
+    const btn = e.target.closest(".color-chip"); if (!btn) return;
+    editingSelectedBg = btn.dataset.bg;
+    document.querySelectorAll("#cellColorPalette .color-chip").forEach(b => b.classList.toggle("selected", b === btn));
+  });
+  document.getElementById("btnSaveCell").addEventListener("click", () => {
+    const ch = getSelectedChart(); if (!ch || !editingTarget) return;
+    if (editingTarget.kind === "footer") ch.footerMemo = document.getElementById("cellTextareaInput").value;
+    else if (editingTarget.kind === "label") { ch.rows[editingTarget.row].label = document.getElementById("cellTextInput").value; ch.rows[editingTarget.row].bg = editingSelectedBg; }
+    else { const txt = document.getElementById("cellTextInput").value; ch.rows[editingTarget.row].cells[editingTarget.col] = editingSelectedBg ? {text:txt, bg:editingSelectedBg} : txt; }
+    saveState(); renderCharts(); document.getElementById("cellEditorDrawer").classList.remove("open"); showToast("セルを保存しました");
+  });
+  document.getElementById("btnClearCell").addEventListener("click", () => {
+    const ch = getSelectedChart(); if (!ch || !editingTarget) return;
+    if (editingTarget.kind==="footer") ch.footerMemo = "";
+    else if (editingTarget.kind==="label") { ch.rows[editingTarget.row].label = ""; ch.rows[editingTarget.row].bg = ""; }
+    else ch.rows[editingTarget.row].cells[editingTarget.col] = "";
+    saveState(); renderCharts(); document.getElementById("cellEditorDrawer").classList.remove("open"); showToast("セルを空欄にしました");
+  });
+  document.getElementById("btnCloseCellEditor").addEventListener("click", () => document.getElementById("cellEditorDrawer").classList.remove("open"));
+  document.getElementById("btnToggleAdd").addEventListener("click", () => toggleAddDrawer());
+  document.getElementById("btnCloseAdd").addEventListener("click", () => toggleAddDrawer(false));
+  document.getElementById("btnOwnedOnly").addEventListener("click", e => { ownedOnly = !ownedOnly; e.target.textContent = `所持のみ表示：${ownedOnly?"ON":"OFF"}`; e.target.classList.toggle("active-owned", ownedOnly); renderRosterAll(); });
+  document.querySelectorAll("#elemFilterBar button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#elemFilterBar button").forEach(x => x.classList.remove("primary")); b.classList.add("primary"); elemFilter = b.dataset.elem; renderRosterAll();
+  }));
+  ["naviGrid","battleGrid","upcomingGrid"].forEach(id => { const g = document.getElementById(id); g.addEventListener("click", handleTileClick); g.addEventListener("change", handleTileChange); });
+  document.getElementById("weaponGrid").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.wpToggle) { if (t.checked) state.roster.weapons[t.dataset.wpToggle] = 0; else delete state.roster.weapons[t.dataset.wpToggle]; }
+    else if (t.dataset.wpLv) state.roster.weapons[t.dataset.wpLv] = Number(t.value);
+    saveState(); renderRosterAll(); renderEvents();
+  });
+  document.getElementById("btnAddChar").addEventListener("click", () => {
+    const val = id => document.getElementById(id).value, name = val("newCharName").trim(), code = val("newCharCode").trim();
+    const elem = val("newCharElem"), role = val("newCharRole"), rarity = val("newCharRarity"), awk = val("newCharAwk"), mochi = val("newCharMochi");
+    const miss = [];
+    if (!name) miss.push("キャラ名"); if (!code) miss.push("アイコン表記"); if (!elem) miss.push("属性");
+    if (!role) miss.push("ロール"); if (!rarity) miss.push("レアリティ"); if (!awk) miss.push("キャラ凸数"); if (!mochi) miss.push("餅武器状態");
+    const errEl = document.getElementById("charError");
+    if (miss.length) { errEl.textContent = `未入力の項目があります（${miss.join("・")}）`; return; }
+    if (state.characters.some(c => c.name === name)) { errEl.textContent = `「${name}」はすでに一覧に登録されています。`; return; }
+    errEl.textContent = "";
+    const id = "custom_" + Date.now();
+    state.characters.push({ id, name, code, elem, role, rarity:Number(rarity) });
+    state.roster.chars[id] = { o:true, a:Number(awk), w:Number(mochi) };
+    saveState(); renderRosterAll(); renderEvents();
+    ["newCharName","newCharCode","newCharElem","newCharRole","newCharRarity","newCharAwk","newCharMochi"].forEach(k => document.getElementById(k).value = "");
+    showToast(`${name} を一覧に追加しました`);
+  });
+  document.getElementById("btnAddWp").addEventListener("click", () => {
+    const wName = document.getElementById("newWpName").value.trim(), wState = document.getElementById("newWpState").value, errEl = document.getElementById("wpError");
+    const miss = []; if (!wName) miss.push("武器名"); if (!wState) miss.push("所持・凸状態");
+    if (miss.length) { errEl.textContent = `未入力の項目があります（${miss.join("・")}）`; return; }
+    if (state.weaponsList.includes(wName)) { errEl.textContent = `「${wName}」はすでに武器一覧に登録されています。`; return; }
+    errEl.textContent = "";
+    state.weaponsList.push(wName); if (Number(wState) >= 0) state.roster.weapons[wName] = Number(wState);
+    saveState(); renderRosterAll(); renderEvents();
+    document.getElementById("newWpName").value = ""; document.getElementById("newWpState").value = "";
+    showToast(`${wName} を武器一覧に追加しました`);
+  });
+}
+
+initStaticUi();
+bindEvents();
+renderRosterAll();
+renderEvents();
+renderCharts();
+updateClockAndCountdowns();
+setInterval(updateClockAndCountdowns, 1000);
+setInterval(renderEvents, 60000);
+</script>
+</body>
+</html>
