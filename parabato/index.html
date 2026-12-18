@@ -617,6 +617,7 @@
     }
 
     .modal-header {
+      flex: 0 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -629,6 +630,7 @@
     }
 
     .modal-body {
+      flex: 1 1 auto;
       padding: 10px 12px;
       overflow-y: auto;
       font-size: 12px;
@@ -636,6 +638,14 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-height: 0;
+    }
+
+    .modal-footer {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      background: rgba(18, 22, 18, 0.98);
+      border-top: 1px solid var(--border-gold);
     }
 
     .guide-card {
@@ -785,7 +795,7 @@
       <div class="match-view-header">
         <button class="back-btn" onclick="navigateTo('top')">◀ 戻る</button>
         <span style="font-weight:bold; color:var(--gold-light);">⚙️ 管理設定・データ管理</span>
-        <span style="font-size:10px; color:#aaa;"><span id="appVersionLabel">v3.1</span> 自動保存</span>
+        <span style="font-size:10px; color:#aaa;"><span id="appVersionLabel">v3.2</span> 自動保存</span>
       </div>
 
       <div class="settings-scroll">
@@ -819,7 +829,7 @@
         <div class="card-box">
           <div class="card-title">
             <span>📸 戦闘ログ・対戦相手スクショ登録</span>
-            <span style="font-size:10px; color:#aaa;">最大6枚ずつ一括</span>
+            <span style="font-size:10px; color:#aaa;">3枚ずつ安定一括</span>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
             <label style="font-size:10.5px; color:#ccc; white-space:nowrap;">対象戦(自動判別不可時):</label>
@@ -861,11 +871,11 @@
   <div class="modal-window">
     <div class="modal-header">
       <span>📸 スクショ一括登録（対戦相手・戦闘ログ）</span>
-      <button class="back-btn" onclick="closeModal('scanModal')">✕</button>
+      <button class="back-btn" onclick="closeScanModal()">✕</button>
     </div>
     <div class="modal-body">
       <div style="font-size:11px; color:#ccc;">
-        ・対戦トップ画面、攻撃ログ、防衛ログを<b>枚数制限なし</b>でまとめて選択できます（精度優先のため最大6枚ずつタイル結合してAI解析します）。<br>
+        ・対戦トップ画面、攻撃ログ、防衛ログを<b>枚数制限なし</b>でまとめて選択できます（速度と精度を両立するため3枚ずつ結合してAI解析します）。<br>
         ・戦闘時刻から「何戦目の前半（12:00〜23:59）か後半（00:00〜13:59）か」を自動振り分けします。
       </div>
       <button type="button" class="action-btn secondary" onclick="document.getElementById('battleLogInput').click()">📷 スクショを選択してAI解析</button>
@@ -876,7 +886,9 @@
       </div>
 
       <div id="ocrPreviewList" style="display:flex; flex-direction:column; gap:6px;"></div>
-      <button class="action-btn" id="confirmLogsBtn" style="display:none;" onclick="commitParsedLogs()">✅ この内容で確定保存する</button>
+    </div>
+    <div class="modal-footer" id="scanModalFooter" style="display:none;">
+      <button class="action-btn" id="confirmLogsBtn" onclick="commitParsedLogs()">✅ この内容で確定保存する</button>
     </div>
   </div>
 </div>
@@ -998,7 +1010,7 @@
 <div class="toast" id="toastMsg">コピーしました</div>
 
 <script>
-  const APP_VERSION = 'v3.1';
+  const APP_VERSION = 'v3.2';
   const STORAGE_KEY = 'parabato_souhasen_v3';
   const GAS_RELAY_URL = [
     'https',
@@ -1544,7 +1556,7 @@
     showToast(`名簿（${lines.length}名）を保存しました`);
   }
 
-  async function combineFilesToGridBase64(files, quality = 0.85) {
+  async function combineFilesToGridBase64(files, quality = 0.78) {
     const imgs = [];
     for (const f of files) {
       imgs.push(await loadImageFromFile(f));
@@ -1553,7 +1565,7 @@
     const count = imgs.length;
     const cols = count === 1 ? 1 : (count <= 4 ? 2 : 3);
     const rows = Math.ceil(count / cols);
-    const cellW = cols === 1 ? 760 : (cols === 2 ? 640 : 540);
+    const cellW = cols === 1 ? 680 : (cols === 2 ? 560 : 480);
     const gap = 8;
 
     const scaled = imgs.map(img => {
@@ -1580,7 +1592,7 @@
     const totalW = cols * cellW + (cols + 1) * gap;
     const totalH = rowHeights.reduce((a, b) => a + b, 0) + (rows + 1) * gap;
     const maxDim = Math.max(totalW, totalH);
-    const shrink = maxDim > 3200 ? 3200 / maxDim : 1;
+    const shrink = maxDim > 2000 ? 2000 / maxDim : 1;
 
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(totalW * shrink));
@@ -1616,9 +1628,9 @@
   }
 
   async function callGasRelayBatch(mode, files, members = []) {
-    const base64 = await combineFilesToGridBase64(files, 0.85);
+    const base64 = await combineFilesToGridBase64(files, 0.78);
     const controller = new AbortController();
-    const timerId = setTimeout(() => controller.abort(), 55000);
+    const timerId = setTimeout(() => controller.abort(), 95000);
 
     try {
       const res = await fetch(GAS_RELAY_URL, {
@@ -1789,11 +1801,20 @@
 
   function openScanModalAndSelect() {
     document.getElementById('ocrPreviewList').innerHTML = '';
-    document.getElementById('confirmLogsBtn').style.display = 'none';
+    document.getElementById('scanModalFooter').style.display = 'none';
     document.getElementById('ocrProgressWrap').style.display = 'none';
     pendingParsedLogs = [];
     document.getElementById('scanModal').classList.add('open');
     document.getElementById('battleLogInput').click();
+  }
+
+  function closeScanModal() {
+    if (pendingParsedLogs.length > 0) {
+      const ok = confirm('読み取った内容がまだ確定保存されていません。破棄して閉じますか？');
+      if (!ok) return;
+      pendingParsedLogs = [];
+    }
+    closeModal('scanModal');
   }
 
   async function processBattleScreenshots(event) {
@@ -1802,6 +1823,8 @@
     const st = getActiveState();
 
     document.getElementById('scanModal').classList.add('open');
+    document.getElementById('scanModalFooter').style.display = 'none';
+    document.getElementById('ocrPreviewList').innerHTML = '';
     const progWrap = document.getElementById('ocrProgressWrap');
     const progText = document.getElementById('ocrProgressText');
     const progBar = document.getElementById('ocrProgressBar');
@@ -1811,23 +1834,38 @@
     const errors = [];
     const fallbackMatchId = Number(document.getElementById('fallbackMatchSelect').value);
 
-    const batchSize = 6;
+    const batchSize = 3;
     const batches = chunkArray(files, batchSize);
     let usedModel = '';
 
     for (let i = 0; i < batches.length; i++) {
       if (i > 0) {
-        progText.textContent = `連続通信制限を回避するため4秒待機中... (${i + 1}/${batches.length}グループ目)`;
-        await new Promise(r => setTimeout(r, 4000));
+        progText.textContent = `連続通信制限を回避するため3.5秒待機中... (${i + 1}/${batches.length}グループ目)`;
+        await new Promise(r => setTimeout(r, 3500));
       }
 
       const startIdx = i * batchSize + 1;
       const endIdx = startIdx + batches[i].length - 1;
       progText.textContent = `AI一括解析中... (${startIdx}〜${endIdx}枚目 / 全${files.length}枚)`;
 
-      try {
-        const res = await callGasRelayBatch('battle', batches[i], st.members);
-        if (res?._usedModel) usedModel = res._usedModel;
+      let res = null;
+      let lastGroupErr = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          if (attempt > 1) {
+            progText.textContent = `自動再試行中... (${startIdx}〜${endIdx}枚目 / 全${files.length}枚)`;
+            await new Promise(r => setTimeout(r, 4000));
+          }
+          res = await callGasRelayBatch('battle', batches[i], st.members);
+          lastGroupErr = null;
+          break;
+        } catch (err) {
+          lastGroupErr = err;
+        }
+      }
+
+      if (res) {
+        if (res._usedModel) usedModel = res._usedModel;
         const parsedItems = convertGasBattleResult(res, fallbackMatchId);
 
         parsedItems.forEach(item => {
@@ -1842,8 +1880,8 @@
             if (!dupLog) pendingParsedLogs.push(item);
           }
         });
-      } catch (err) {
-        errors.push(`${startIdx}〜${endIdx}枚目: ${err.message || '解析エラー'}`);
+      } else if (lastGroupErr) {
+        errors.push(`${startIdx}〜${endIdx}枚目: ${lastGroupErr.message || '解析エラー'}`);
       }
 
       progBar.style.width = `${Math.round(((i + 1) / batches.length) * 100)}%`;
@@ -1851,8 +1889,8 @@
 
     const modelNote = usedModel ? ` [${usedModel}]` : '';
     progText.textContent = errors.length
-      ? `全 ${files.length} 枚の処理が完了しました（一部エラーあり）`
-      : `全 ${files.length} 枚（API ${batches.length}回）のAI解析が完了しました${modelNote}。`;
+      ? `全 ${files.length} 枚の処理が完了しました（一部エラーあり・下の確定ボタンで読取分を保存できます）`
+      : `全 ${files.length} 枚（API ${batches.length}回）のAI解析が完了しました${modelNote}。下の確定ボタンを押して保存してください。`;
 
     renderParsedPreview(errors);
     event.target.value = '';
@@ -1885,8 +1923,8 @@
       if (ts && st.recordedTimestamps.includes(ts)) return;
 
       const logOppAlliance = String(log.opponentAlliance || '').trim();
-      let det = detectMatchAndHalfByTimestamp(ts, fallbackMatchId);
-      if (logOppAlliance) {
+      const det = detectMatchAndHalfByTimestamp(ts, fallbackMatchId);
+      if (!det.matchedByDate && logOppAlliance) {
         const oppMatched = st.matches.find(x => x.opponentAlliance && normalizeForMatch(x.opponentAlliance) === normalizeForMatch(logOppAlliance));
         if (oppMatched) det.matchId = oppMatched.matchId;
       }
@@ -1926,7 +1964,7 @@
     const m = String(dateText).match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
     if (!m) return fallbackMatchId;
     const targetMd = `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}`;
-    const found = st.matches.find(x => x.firstHalf.start.slice(5, 10) === targetMd);
+    const found = st.matches.find(x => x.firstHalf.start.slice(5, 10) === targetMd || x.secondHalf.start.slice(5, 10) === targetMd);
     return found ? found.matchId : fallbackMatchId;
   }
 
@@ -1938,6 +1976,7 @@
     halfKey = (hour >= 0 && hour <= 13) ? 'secondHalf' : 'firstHalf';
 
     let matchedId = fallbackMatchId;
+    let matchedByDate = false;
     const targetTime = new Date(ts.replace(/\//g, '-')).getTime();
     if (!isNaN(targetTime)) {
       for (const m of st.matches) {
@@ -1945,11 +1984,12 @@
         const e = new Date(m.secondHalf.end.replace(/\//g, '-')).getTime();
         if (targetTime >= s && targetTime <= e) {
           matchedId = m.matchId;
+          matchedByDate = true;
           break;
         }
       }
     }
-    return { matchId: matchedId, halfKey };
+    return { matchId: matchedId, halfKey, matchedByDate };
   }
 
   function normalizeForMatch(str) {
@@ -2003,6 +2043,8 @@
   function renderParsedPreview(errors = []) {
     const st = getActiveState();
     const listEl = document.getElementById('ocrPreviewList');
+    const footerEl = document.getElementById('scanModalFooter');
+    const confirmBtn = document.getElementById('confirmLogsBtn');
     listEl.innerHTML = '';
 
     errors.forEach(errMsg => {
@@ -2020,7 +2062,7 @@
       emptyDiv.style.textAlign = 'center';
       emptyDiv.textContent = '新規のログは見つかりませんでした（重複ログは自動除外されます）。';
       listEl.appendChild(emptyDiv);
-      document.getElementById('confirmLogsBtn').style.display = 'none';
+      footerEl.style.display = 'none';
       return;
     }
 
@@ -2078,7 +2120,8 @@
       listEl.appendChild(div);
     });
 
-    document.getElementById('confirmLogsBtn').style.display = 'block';
+    confirmBtn.textContent = `✅ この内容で確定保存する（${pendingParsedLogs.length}件・未保存）`;
+    footerEl.style.display = 'block';
   }
 
   function commitParsedLogs() {
@@ -2115,6 +2158,8 @@
       }
     });
 
+    pendingParsedLogs = [];
+    document.getElementById('scanModalFooter').style.display = 'none';
     saveState();
     closeModal('scanModal');
     syncUI();
