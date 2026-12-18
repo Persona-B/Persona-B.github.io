@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>P5X 戦略コンパニオン</title>
+  <link rel="apple-touch-icon" href="./sum.jpg" />
+  <link rel="icon" href="./sum.jpg" />
   <style>
     :root {
       --bg:#0b0f19; --card:#131b2e; --card-sub:#1a243d; --border:#263354;
@@ -22,6 +24,7 @@
     main { margin:12px auto; padding:0 10px; }
     .header-top, .title-group, .header-ctrls { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .header-top { justify-content:space-between; gap:8px; }
+    .title-thumb { width:26px; height:26px; border-radius:6px; object-fit:cover; border:1px solid rgba(255,255,255,0.22); flex-shrink:0; }
     h1 { margin:0; font-size:0.98rem; letter-spacing:0.02em; }
     .ver-badge { font-size:0.66rem; background:var(--card-sub); border:1px solid var(--border); padding:2px 7px; border-radius:999px; color:var(--muted); }
     .view-switch { display:inline-flex; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:2px; }
@@ -235,6 +238,7 @@
   <div class="header-inner">
     <div class="header-top">
       <div class="title-group">
+        <img src="./sum.jpg" alt="P5X" class="title-thumb" onerror="this.style.display='none'" />
         <h1>P5X 戦略コンパニオン</h1>
         <span class="ver-badge" id="verLabel">Ver.5.0</span>
       </div>
